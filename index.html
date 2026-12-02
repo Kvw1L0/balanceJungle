@@ -2,131 +2,225 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Tótem de Equilibrio - Jungle Balance</title>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP Summer - Control de Equilibrio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <style>
         :root {
-            --jungle-yellow: #f1c40f;
-            --jungle-green: #2ecc71;
-            --jungle-red: #e74c3c;
-            --jungle-black: #050505;
-            --jungle-dark-gray: #1a1a1a;
-            --text-light: #ecf0f1;
-            --font-header: 'Anton', sans-serif;
-            --font-body: 'Poppins', sans-serif;
-            --sinuous-border: 26px 14px 26px 14px / 14px 26px 14px 26px;
+            --sap-navy: #003b73;
+            --sap-blue: #0047ff;
+            --sap-blue-hover: #0039cc;
+            --sap-cyan: #00b4d8;
+            --sap-sky: #48cae4;
+            --sap-sand: #f6c87a;
+            --sap-sun: #ffd100;
+            --sap-emerald: #00bb7f;
+            --sap-amber: #f99c00;
+            --sap-red: #ef233c;
+            --font-display: 'Montserrat', sans-serif;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
         }
 
         * { box-sizing: border-box; }
 
         body {
-            font-family: var(--font-body);
+            font-family: var(--font-sans);
             margin: 0;
-            background-color: var(--jungle-black);
-            color: var(--text-light);
+            min-height: 100dvh;
+            color: var(--sap-navy);
+            background-color: #f6c87a;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 59, 115, 0.22) 100%), url('assets/mobile-bg.png');
+            background-size: cover;
+            background-position: center top;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            min-height: 100vh;
+            justify-content: flex-end;
             text-align: center;
-            overflow: hidden;
-            padding: 20px;
+            padding: 170px 16px 26px;
+            overflow-y: auto;
             transition: background-color 0.25s ease;
         }
 
-        body.bg-ok { background-color: #0b2414; }
-        body.bg-warn { background-color: #292105; }
-        body.bg-danger { background-color: #2b0909; }
-
-        #ui-inicio {
-            background: var(--jungle-dark-gray);
-            padding: 34px 26px;
-            border-radius: var(--sinuous-border);
-            border: 3px solid var(--jungle-yellow);
-            width: 100%;
-            max-width: 340px;
-            box-shadow: 0 0 24px rgba(241, 196, 15, 0.25);
+        @media (min-width: 640px) {
+            body {
+                justify-content: center;
+                padding: 24px 16px;
+            }
         }
 
-        #ui-inicio h2 {
-            font-family: var(--font-header);
-            text-transform: uppercase;
-            color: var(--jungle-yellow);
-            margin: 0 0 12px;
-            font-size: 2.1rem;
-            letter-spacing: 1px;
+        body.bg-ok { box-shadow: inset 0 0 0 8px rgba(0, 187, 127, 0.65); }
+        body.bg-warn { box-shadow: inset 0 0 0 8px rgba(249, 156, 0, 0.65); }
+        body.bg-danger { box-shadow: inset 0 0 0 8px rgba(239, 35, 60, 0.72); }
+
+        main {
+            width: 100%;
+            max-width: 390px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
-        button {
-            padding: 16px;
-            font-size: 1.15rem;
-            font-family: var(--font-header);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            border-radius: var(--sinuous-border);
+        .logo-top {
+            height: 76px;
+            width: auto;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.92));
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            padding: 26px 22px;
+            border-radius: 28px;
+            border: 1.5px solid #ffffff;
             width: 100%;
-            background: var(--jungle-yellow);
-            color: var(--jungle-black);
+            box-shadow: 0 24px 60px -15px rgba(0, 40, 85, 0.28);
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--sap-navy);
+            margin: 0 0 10px;
+            font-size: 1.55rem;
+            letter-spacing: -0.02em;
+        }
+
+        .btn-primary {
+            padding: 15px 18px;
+            font-size: 0.98rem;
+            font-family: var(--font-display);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-radius: 16px;
+            width: 100%;
+            background: var(--sap-blue);
+            color: #ffffff;
             border: none;
-            font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 5px 0 #b7950b;
-            transition: all 0.2s;
+            box-shadow: 0 10px 24px rgba(0, 71, 255, 0.28);
+            transition: transform 0.15s ease, background-color 0.2s ease;
         }
-        button:active { transform: translateY(3px); box-shadow: 0 2px 0 #b7950b; }
-        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary:hover { background: var(--sap-blue-hover); }
+        .btn-primary:active { transform: translateY(2px); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            justify-content: center;
+        }
 
         .btn-secundario {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--text-light);
-            border: 1.5px solid var(--jungle-yellow);
-            box-shadow: none;
-            margin-top: 14px;
-            padding: 11px;
-            font-size: 0.95rem;
-            max-width: 240px;
+            flex: 1;
+            background: #f2f5f9;
+            color: var(--sap-navy);
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            cursor: pointer;
         }
 
-        #ui-juego {
-            display: none;
-            width: 100%;
-            max-width: 360px;
+        .btn-secundario.danger {
+            color: var(--sap-red);
+            border-color: rgba(239, 35, 60, 0.3);
+            background: #fff0f2;
+        }
+
+        #ui-juego { display: none; }
+
+        .hud-pills {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
         }
 
         .player-pill {
-            display: inline-block;
-            background: rgba(241, 196, 15, 0.15);
-            border: 1px solid var(--jungle-yellow);
-            color: var(--jungle-yellow);
-            padding: 5px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--sap-sun);
+            color: var(--sap-navy);
+            padding: 5px 13px;
             border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            margin-bottom: 10px;
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .meta-pill {
+            background: #eef2ff;
+            color: var(--sap-navy);
+            border: 1px solid #c7d2fe;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+
+        .timer-display {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 2.8rem;
+            line-height: 1;
+            color: var(--sap-navy);
+            margin: 8px 0 4px;
+            font-variant-numeric: tabular-nums;
         }
 
         #texto-estado {
-            font-family: var(--font-header);
+            font-family: var(--font-display);
+            font-weight: 900;
             text-transform: uppercase;
-            font-size: 2.3rem;
-            color: var(--text-light);
-            margin: 6px 0;
-            letter-spacing: 1px;
+            font-size: 1.35rem;
+            color: var(--sap-navy);
+            margin: 4px 0;
+            letter-spacing: -0.01em;
+        }
+
+        .calib-bar-wrap {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 8px auto 0;
+            display: none;
+        }
+
+        .calib-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--sap-blue);
+            transition: width 0.1s linear;
         }
 
         .circulo-estado {
-            width: 170px;
-            height: 170px;
+            width: 164px;
+            height: 164px;
             border-radius: 50%;
-            background: #222;
-            margin: 26px auto;
+            background: #0f172a;
+            margin: 16px auto;
             transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-            border: 8px solid #555;
-            box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.8);
+            border: 7px solid #94a3b8;
+            box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.75);
             position: relative;
             display: flex;
             align-items: center;
@@ -134,10 +228,10 @@
         }
 
         .zona-segura {
-            width: 64px;
-            height: 64px;
+            width: 62px;
+            height: 62px;
             border-radius: 50%;
-            border: 2px dashed rgba(255, 255, 255, 0.35);
+            border: 2px dashed rgba(255, 255, 255, 0.45);
             position: absolute;
             pointer-events: none;
         }
@@ -146,70 +240,131 @@
             width: 30px;
             height: 30px;
             border-radius: 50%;
-            background: var(--jungle-yellow);
-            box-shadow: 0 0 12px rgba(241, 196, 15, 0.9);
+            background: var(--sap-sun);
+            box-shadow: 0 0 14px rgba(255, 209, 0, 0.9);
             transition: transform 0.08s linear, background-color 0.2s;
         }
 
         .status-ok {
-            border-color: var(--jungle-green) !important;
-            box-shadow: 0 0 38px rgba(46, 204, 113, 0.8), inset 0 0 20px rgba(46, 204, 113, 0.3) !important;
-            transform: scale(1.04);
+            border-color: var(--sap-emerald) !important;
+            box-shadow: 0 0 32px rgba(0, 187, 127, 0.65), inset 0 0 18px rgba(0, 187, 127, 0.25) !important;
+            transform: scale(1.03);
         }
 
         .status-warn {
-            border-color: var(--jungle-yellow) !important;
-            box-shadow: 0 0 28px rgba(241, 196, 15, 0.6) !important;
+            border-color: var(--sap-amber) !important;
+            box-shadow: 0 0 24px rgba(249, 156, 0, 0.55) !important;
         }
 
         .status-danger {
-            border-color: var(--jungle-red) !important;
-            box-shadow: 0 0 30px rgba(231, 76, 60, 0.7) !important;
+            border-color: var(--sap-red) !important;
+            box-shadow: 0 0 26px rgba(239, 35, 60, 0.65) !important;
         }
 
         #instrucciones {
-            font-size: 0.95rem;
-            max-width: 90%;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #334155;
             margin: 0 auto;
-            opacity: 0.9;
+        }
+
+        .sensor-warning {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            font-size: 0.78rem;
+            font-weight: 700;
         }
 
         .error-msg {
-            color: #ff6b6b;
-            background: rgba(231, 76, 60, 0.14);
-            border: 1px solid rgba(231, 76, 60, 0.4);
-            padding: 8px 10px;
-            border-radius: 8px;
-            margin-top: 14px;
-            font-size: 0.85rem;
-            font-weight: 600;
+            color: var(--sap-red);
+            background: #fff0f2;
+            border: 1px solid rgba(239, 35, 60, 0.35);
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin-top: 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
             display: none;
+        }
+
+        .switch-banner {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #0047ff 0%, #003b73 100%);
+            color: #ffffff;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 20;
+        }
+
+        .switch-banner h2 {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: var(--sap-sun);
+            margin: 0 0 8px;
+            text-transform: uppercase;
         }
     </style>
 </head>
 <body>
 
-    <div id="ui-inicio">
-        <h2>ENTRAR AL RETO</h2>
-        <p style="font-size: 0.85rem; opacity: 0.78; margin: 0 0 22px;">
-            Sostén tu teléfono en posición plana para mantener el equilibrio del tótem.
-        </p>
-        <button id="btn-vincular" onclick="intentarAsignarPuesto()">VINCULAR TÓTEM</button>
-        <p id="error-conexion" class="error-msg"></p>
-        <p style="font-size: 0.72rem; opacity: 0.55; margin-top: 20px;">*Requiere acceso a sensores de movimiento</p>
-    </div>
+    <main>
+        <section id="ui-inicio" class="glass-card">
+            <h1>RETO DE EQUILIBRIO</h1>
+            <p style="font-size: 0.88rem; color: #334155; font-weight: 600; margin: 0 0 18px;">
+                Un solo teléfono por equipo. Sostén el dispositivo plano por <strong>10 segundos</strong> y pásalo al siguiente integrante.
+            </p>
+            <button id="btn-vincular" class="btn-primary" onclick="intentarAsignarPuesto(false)">VINCULAR DISPOSITIVO</button>
+            <button id="btn-forzar" class="btn-secundario" style="display: none; margin-top: 10px; width: 100%;" onclick="intentarAsignarPuesto(true)">Tomar control en este teléfono</button>
+            <p id="error-conexion" class="error-msg" role="alert"></p>
+            <p style="font-size: 0.72rem; color: #64748b; margin: 14px 0 0; font-weight: 600;">
+                *Requiere acceso a sensores de movimiento
+            </p>
+        </section>
 
-    <div id="ui-juego">
-        <div class="player-pill" id="player-pill">EXPLORADOR</div>
-        <h2 id="texto-estado">CALIBRANDO...</h2>
-        <div class="circulo-estado" id="indicador">
-            <div class="zona-segura"></div>
-            <div class="burbuja" id="burbuja"></div>
-        </div>
-        <p id="instrucciones">Mantén el teléfono estable durante la calibración.</p>
-        <button id="btn-recalibrar" class="btn-secundario" onclick="calibrarCentro()" style="display: none;">Recalibrar Centro</button>
-        <button id="btn-volver" class="btn-secundario" onclick="volverInicio()" style="display: none;">Volver al Inicio</button>
-    </div>
+        <section id="ui-juego" class="glass-card">
+            <div class="hud-pills">
+                <span class="player-pill" id="player-pill">JUGADOR #1</span>
+                <span class="meta-pill" id="completed-pill">0 COMPLETADOS</span>
+            </div>
+
+            <div class="timer-display" id="player-timer">10.0s</div>
+            <div id="texto-estado" aria-live="polite">CALIBRANDO...</div>
+
+            <div class="calib-bar-wrap" id="calib-bar-wrap">
+                <div class="calib-bar-fill" id="calib-bar-fill"></div>
+            </div>
+
+            <div class="circulo-estado" id="indicador">
+                <div class="zona-segura"></div>
+                <div class="burbuja" id="burbuja"></div>
+            </div>
+
+            <p id="instrucciones" aria-live="polite">Mantén el teléfono quieto por 2 segundos...</p>
+            <div id="sensor-warning" class="sensor-warning">
+                ⚠️ No se detectan lecturas de giroscopio en este dispositivo. Usa un teléfono móvil con sensores habilitados.
+            </div>
+
+            <div class="btn-row">
+                <button id="btn-recalibrar" class="btn-secundario" onclick="calibrarCentro()">Recalibrar</button>
+                <button id="btn-volver" class="btn-secundario danger" onclick="desvincularYSalir()">Salir</button>
+            </div>
+
+            <div class="switch-banner" id="switch-banner">
+                <h2>¡CAMBIO DE JUGADOR!</h2>
+                <p id="switch-msg" style="font-size: 1rem; font-weight: 600; margin: 0;">Pasa el teléfono al Jugador #2</p>
+            </div>
+        </section>
+    </main>
 
     <script>
         const firebaseConfig = {
@@ -228,43 +383,64 @@
 
         const TOLERANCIAS = { facil: 12, normal: 8, extremo: 4 };
 
-        let miJugador = null;
-        let miNombre = 'Explorador';
+        let vinculado = false;
         let sensorActivo = false;
+        let sensorRecibido = false;
         let calibrado = false;
         let baseBeta = 0;
         let baseGamma = 0;
         let ultimoBeta = 0;
         let ultimoGamma = 0;
-        let configActual = { estado: 'esperando', dificultad: 'normal', modo: 'tiempo' };
+        let configActual = { estado: 'esperando', dificultad: 'normal', tiempoJugadorSecs: 10 };
+        let turnoActual = { fase: 'esperando', jugadorNumero: 1, playerRemaining: 10, turnosCompletados: 0 };
+        let ultimaFaseVista = '';
         let ultimoEstadoLlenando = null;
         let ultimoEnvioMs = 0;
         let ultimaVibracionMs = 0;
         let listenerConfig = null;
+        let listenerTurno = null;
         let sensorListenerRegistrado = false;
+        let wakeLockObj = null;
+        let calibTimer = null;
 
         const indicadorNode = document.getElementById('indicador');
         const burbujaNode = document.getElementById('burbuja');
         const textoNode = document.getElementById('texto-estado');
         const instruccionesNode = document.getElementById('instrucciones');
 
-        function mostrarError(msg) {
+        async function solicitarWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLockObj = await navigator.wakeLock.request('screen');
+                }
+            } catch (e) {}
+        }
+
+        function liberarWakeLock() {
+            if (wakeLockObj) {
+                wakeLockObj.release().catch(() => {});
+                wakeLockObj = null;
+            }
+        }
+
+        function mostrarError(msg, permitirForzar = false) {
             const errorNode = document.getElementById('error-conexion');
             errorNode.innerText = msg;
             errorNode.style.display = 'block';
+            document.getElementById('btn-forzar').style.display = permitirForzar ? 'inline-block' : 'none';
         }
 
         function ocultarError() {
             document.getElementById('error-conexion').style.display = 'none';
+            document.getElementById('btn-forzar').style.display = 'none';
         }
 
-        function intentarAsignarPuesto() {
+        function intentarAsignarPuesto(forzar = false) {
             ocultarError();
             const btn = document.getElementById('btn-vincular');
             btn.disabled = true;
             btn.innerText = 'CONECTANDO...';
 
-            // En iOS 13+, requestPermission debe ejecutarse lo más cerca posible del click
             const pedirPermisoPrimero = (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function')
                 ? DeviceOrientationEvent.requestPermission()
                 : Promise.resolve('granted');
@@ -275,57 +451,46 @@
                 }
                 return Promise.all([
                     db.ref('juego/config').once('value'),
-                    db.ref('juego/jugadores').once('value')
+                    db.ref('juego/jugadores/p1').once('value')
                 ]);
-            }).then(([configSnap, jugadoresSnap]) => {
+            }).then(([configSnap, p1Snap]) => {
                 const configData = configSnap.val();
-                const jugadores = jugadoresSnap.val() || {};
+                const p1 = p1Snap.val() || {};
+
                 if (!configData || (configData.estado !== 'jugando' && configData.estado !== 'lobby')) {
                     mostrarError('El administrador aún no abre la sala.');
                     resetBotonVincular();
                     return;
                 }
 
-                configActual = configData;
-                const maxJugadores = configData.cantidadJugadores || 4;
-                let slotEncontrado = null;
-
-                for (let i = 1; i <= maxJugadores; i++) {
-                    const pid = `p${i}`;
-                    if (!jugadores[pid] || jugadores[pid].ocupado === false) {
-                        slotEncontrado = pid;
-                        break;
-                    }
-                }
-
-                if (!slotEncontrado) {
-                    mostrarError('SALA LLENA: Todos los tótems están ocupados.');
+                if (p1.ocupado && !forzar) {
+                    mostrarError('Ya hay un dispositivo vinculado para este equipo.', true);
                     resetBotonVincular();
                     return;
                 }
 
-                miJugador = slotEncontrado;
-                miNombre = (configData.nombres && configData.nombres[miJugador]) || miJugador.toUpperCase();
+                configActual = configData;
+                vinculado = true;
+                solicitarWakeLock();
 
-                return db.ref(`juego/jugadores/${miJugador}`).update({
+                return db.ref('juego/jugadores/p1').update({
                     ocupado: true,
                     listo: false,
                     estaLlenando: false,
-                    eliminado: false
+                    eliminado: false,
+                    sensorOk: false
                 }).then(() => {
-                    db.ref(`juego/jugadores/${miJugador}/ocupado`).onDisconnect().set(false);
-                    db.ref(`juego/jugadores/${miJugador}/estaLlenando`).onDisconnect().set(false);
-                    db.ref(`juego/jugadores/${miJugador}/listo`).onDisconnect().set(false);
+                    db.ref('juego/jugadores/p1/ocupado').onDisconnect().set(false);
+                    db.ref('juego/jugadores/p1/estaLlenando').onDisconnect().set(false);
+                    db.ref('juego/jugadores/p1/listo').onDisconnect().set(false);
                     iniciarInterfazJuego();
                 });
             }).catch(err => {
                 console.error(err);
                 if (err.message === 'PERMISO_SENSOR_DENEGADO') {
                     mostrarError('Debes permitir el acceso a los sensores de movimiento para jugar.');
-                } else if (err.code === 'PERMISSION_DENIED' || String(err.message).includes('PERMISSION_DENIED')) {
-                    mostrarError('Firebase rechazó la conexión (PERMISSION_DENIED). Revisa las reglas de la base de datos.');
                 } else {
-                    mostrarError('Error de conexión con la jungla.');
+                    mostrarError('Error de conexión con la sala.');
                 }
                 resetBotonVincular();
             });
@@ -334,24 +499,25 @@
         function resetBotonVincular() {
             const btn = document.getElementById('btn-vincular');
             btn.disabled = false;
-            btn.innerText = 'VINCULAR TÓTEM';
+            btn.innerText = 'VINCULAR DISPOSITIVO';
         }
 
         function iniciarInterfazJuego() {
             document.getElementById('ui-inicio').style.display = 'none';
             document.getElementById('ui-juego').style.display = 'block';
-            document.getElementById('player-pill').innerText = `${miNombre} (${miJugador.toUpperCase()})`;
-            document.getElementById('btn-recalibrar').style.display = 'inline-block';
-            document.getElementById('btn-volver').style.display = 'none';
+            document.getElementById('sensor-warning').style.display = 'none';
+            document.getElementById('switch-banner').style.display = 'none';
 
             calibrado = false;
             sensorActivo = true;
-            iniciarCalibracionAutomatica();
+            sensorRecibido = false;
 
             if (!sensorListenerRegistrado) {
                 window.addEventListener('deviceorientation', manejarOrientacion);
                 sensorListenerRegistrado = true;
             }
+
+            iniciarCalibracionAutomatica();
 
             if (listenerConfig) db.ref('juego/config').off('value', listenerConfig);
             listenerConfig = db.ref('juego/config').on('value', snap => {
@@ -359,35 +525,88 @@
                 configActual = snap.val();
 
                 if (configActual.estado === 'terminado' || configActual.estado === 'esperando') {
-                    finalizarVistaJugador(configActual.estado === 'terminado' ? 'RONDA FINALIZADA' : 'SALA REINICIADA');
+                    finalizarVistaJugador(configActual.estado === 'terminado' ? '¡TIEMPO COMPLETADO!' : 'SALA REINICIADA');
                 } else if (configActual.estado === 'lobby') {
                     sensorActivo = true;
+                    document.getElementById('switch-banner').style.display = 'none';
                     if (calibrado) {
                         textoNode.innerText = '¡LISTO! ESPERANDO...';
-                        instruccionesNode.innerText = 'Espera a que el anfitrión inicie el desafío.';
+                        instruccionesNode.innerText = 'Espera a que el anfitrión inicie el reto.';
                     }
                 } else if (configActual.estado === 'jugando') {
                     sensorActivo = true;
-                    instruccionesNode.innerText = `Dificultad: ${(configActual.dificultad || 'normal').toUpperCase()} · ¡No dejes caer el tótem!`;
                 }
+            });
+
+            if (listenerTurno) db.ref('juego/jugadores/turno').off('value', listenerTurno);
+            listenerTurno = db.ref('juego/jugadores/turno').on('value', snap => {
+                if (!snap.exists()) return;
+                turnoActual = snap.val();
+                actualizarHUDTurno();
             });
         }
 
+        function actualizarHUDTurno() {
+            const num = turnoActual.jugadorNumero || 1;
+            const comp = turnoActual.turnosCompletados || 0;
+            const pRem = typeof turnoActual.playerRemaining === 'number'
+                ? turnoActual.playerRemaining
+                : (configActual.tiempoJugadorSecs || 10);
+
+            document.getElementById('player-pill').innerText = `JUGADOR #${num}`;
+            document.getElementById('completed-pill').innerText = `${comp} COMPLETADOS`;
+            document.getElementById('player-timer').innerText = `${Math.max(0, pRem).toFixed(1)}s`;
+
+            const banner = document.getElementById('switch-banner');
+            if (turnoActual.fase === 'cambio_jugador' && configActual.estado === 'jugando') {
+                banner.style.display = 'flex';
+                document.getElementById('switch-msg').innerText = `Pasa el teléfono al Jugador #${num + 1}`;
+                if (ultimaFaseVista !== 'cambio_jugador' && navigator.vibrate) {
+                    navigator.vibrate([90, 50, 90]);
+                }
+            } else {
+                banner.style.display = 'none';
+            }
+            ultimaFaseVista = turnoActual.fase;
+        }
+
         function iniciarCalibracionAutomatica() {
+            const wrap = document.getElementById('calib-bar-wrap');
+            const fill = document.getElementById('calib-bar-fill');
+            wrap.style.display = 'block';
+            fill.style.width = '0%';
             textoNode.innerText = 'CALIBRANDO...';
             instruccionesNode.innerText = 'Mantén el teléfono quieto por 2 segundos...';
-            setTimeout(() => {
-                calibrarCentro();
-            }, 1500);
+
+            const inicio = Date.now();
+            clearInterval(calibTimer);
+            calibTimer = setInterval(() => {
+                const pct = Math.min(100, ((Date.now() - inicio) / 2000) * 100);
+                fill.style.width = pct + '%';
+                if (pct >= 100) {
+                    clearInterval(calibTimer);
+                    wrap.style.display = 'none';
+                    calibrarCentro();
+                }
+            }, 60);
         }
 
         function calibrarCentro() {
             baseBeta = ultimoBeta;
             baseGamma = ultimoGamma;
             calibrado = true;
-            if (miJugador) {
-                db.ref(`juego/jugadores/${miJugador}`).update({ listo: true }).catch(() => {});
+
+            if (!sensorRecibido) {
+                document.getElementById('sensor-warning').style.display = 'block';
             }
+
+            if (vinculado) {
+                db.ref('juego/jugadores/p1').update({
+                    listo: true,
+                    sensorOk: sensorRecibido
+                }).catch(() => {});
+            }
+
             if (configActual.estado === 'lobby') {
                 textoNode.innerText = '¡CALIBRADO!';
                 instruccionesNode.innerText = 'Esperando que el anfitrión inicie el reto...';
@@ -396,6 +615,15 @@
 
         function manejarOrientacion(event) {
             if (!sensorActivo) return;
+            if (event.beta === null && event.gamma === null) return;
+
+            if (!sensorRecibido) {
+                sensorRecibido = true;
+                document.getElementById('sensor-warning').style.display = 'none';
+                if (vinculado) {
+                    db.ref('juego/jugadores/p1/sensorOk').set(true).catch(() => {});
+                }
+            }
 
             const beta = event.beta ?? 0;
             const gamma = event.gamma ?? 0;
@@ -407,9 +635,8 @@
             const dBeta = beta - baseBeta;
             const dGamma = gamma - baseGamma;
 
-            // Mover burbuja visual (clamp a ±55px)
-            const pxX = Math.max(-55, Math.min(55, dGamma * 2.5));
-            const pxY = Math.max(-55, Math.min(55, dBeta * 2.5));
+            const pxX = Math.max(-54, Math.min(54, dGamma * 2.5));
+            const pxY = Math.max(-54, Math.min(54, dBeta * 2.5));
             burbujaNode.style.transform = `translate(${pxX}px, ${pxY}px)`;
 
             const tolerancia = TOLERANCIAS[configActual.dificultad] || 8;
@@ -428,41 +655,33 @@
             if (isHorizontal) {
                 indicadorNode.className = 'circulo-estado status-ok';
                 document.body.className = 'bg-ok';
-                burbujaNode.style.backgroundColor = 'var(--jungle-green)';
-                textoNode.innerText = '¡ESTABLE!';
-                textoNode.style.color = 'var(--jungle-green)';
+                burbujaNode.style.backgroundColor = 'var(--sap-emerald)';
+                textoNode.innerText = '¡EQUILIBRADO!';
+                textoNode.style.color = 'var(--sap-emerald)';
+                instruccionesNode.innerText = 'Mantén firme para descontar tus 10s.';
             } else if (isWarning) {
                 indicadorNode.className = 'circulo-estado status-warn';
                 document.body.className = 'bg-warn';
-                burbujaNode.style.backgroundColor = 'var(--jungle-yellow)';
+                burbujaNode.style.backgroundColor = 'var(--sap-amber)';
                 textoNode.innerText = '¡CUIDADO!';
-                textoNode.style.color = 'var(--jungle-yellow)';
+                textoNode.style.color = 'var(--sap-amber)';
+                instruccionesNode.innerText = 'Vuelve al centro para continuar el conteo.';
                 vibrarSuave();
             } else {
                 indicadorNode.className = 'circulo-estado status-danger';
                 document.body.className = 'bg-danger';
-                burbujaNode.style.backgroundColor = 'var(--jungle-red)';
-                textoNode.innerText = '¡INCLINADO!';
-                textoNode.style.color = 'var(--jungle-red)';
+                burbujaNode.style.backgroundColor = 'var(--sap-red)';
+                textoNode.innerText = '¡DESEQUILIBRADO!';
+                textoNode.style.color = 'var(--sap-red)';
+                instruccionesNode.innerText = 'Tu tiempo está pausado. Vuelve a nivelar.';
                 vibrarSuave();
-
-                if (configActual.modo === 'supervivencia') {
-                    sensorActivo = false;
-                    db.ref(`juego/jugadores/${miJugador}`).update({
-                        estaLlenando: false,
-                        eliminado: true
-                    }).catch(() => {});
-                    finalizarVistaJugador('¡ELIMINADO!');
-                    return;
-                }
             }
 
-            // Throttle de escritura a Firebase: solo si cambió el estado o cada 250ms
             const ahora = Date.now();
-            if (isHorizontal !== ultimoEstadoLlenando || (ahora - ultimoEnvioMs > 250)) {
+            if (isHorizontal !== ultimoEstadoLlenando || (ahora - ultimoEnvioMs > 200)) {
                 ultimoEstadoLlenando = isHorizontal;
                 ultimoEnvioMs = ahora;
-                db.ref(`juego/jugadores/${miJugador}`).update({
+                db.ref('juego/jugadores/p1').update({
                     estaLlenando: isHorizontal
                 }).catch(() => {});
             }
@@ -478,27 +697,32 @@
 
         function finalizarVistaJugador(titulo) {
             sensorActivo = false;
+            clearInterval(calibTimer);
             document.body.className = '';
+            document.getElementById('switch-banner').style.display = 'none';
             indicadorNode.className = 'circulo-estado';
             textoNode.innerText = titulo;
-            textoNode.style.color = 'var(--jungle-yellow)';
-            instruccionesNode.innerText = 'Mira la pantalla principal para ver los resultados.';
+            textoNode.style.color = 'var(--sap-navy)';
+            instruccionesNode.innerText = `Completaron ${turnoActual.turnosCompletados || 0} jugadores. Mira la pantalla principal.`;
             document.getElementById('btn-recalibrar').style.display = 'none';
-            document.getElementById('btn-volver').style.display = 'inline-block';
+        }
 
-            if (miJugador) {
-                db.ref(`juego/jugadores/${miJugador}`).update({
+        function desvincularYSalir() {
+            sensorActivo = false;
+            clearInterval(calibTimer);
+            liberarWakeLock();
+            if (vinculado) {
+                db.ref('juego/jugadores/p1').update({
                     ocupado: false,
                     estaLlenando: false,
                     listo: false
                 }).catch(() => {});
             }
-        }
-
-        function volverInicio() {
-            miJugador = null;
+            vinculado = false;
+            document.body.className = '';
             document.getElementById('ui-juego').style.display = 'none';
             document.getElementById('ui-inicio').style.display = 'block';
+            document.getElementById('btn-recalibrar').style.display = 'inline-block';
             resetBotonVincular();
             ocultarError();
         }

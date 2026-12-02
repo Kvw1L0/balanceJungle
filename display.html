@@ -3,199 +3,392 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jungle Balance - The Challenge</title>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <title>SAP Summer - Reto de Equilibrio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         :root {
-            --jungle-yellow: #f1c40f;
-            --jungle-green: #2ecc71;
-            --jungle-red: #e74c3c;
-            --jungle-black: #050505;
-            --text-light: #ecf0f1;
-            --font-header: 'Anton', sans-serif;
-            --sinuous-border-bar: 25px 10px 25px 10px / 10px 25px 10px 25px;
+            --sap-navy: #003b73;
+            --sap-blue: #0047ff;
+            --sap-cyan: #00b4d8;
+            --sap-sky: #48cae4;
+            --sap-sand: #f6c87a;
+            --sap-sun: #ffd100;
+            --sap-emerald: #00bb7f;
+            --sap-amber: #f99c00;
+            --sap-red: #ef233c;
+            --team-color: #0047ff;
+            --font-display: 'Montserrat', sans-serif;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
         }
 
         * { box-sizing: border-box; }
 
         body {
-            font-family: 'Poppins', sans-serif;
-            background-color: var(--jungle-black);
-            background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(10, 30, 10, 0.9) 100%), url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIj48ZyBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMyMjMxMjIiIGZpbGwtb3BhY2l0eT0iMC4zIj48cGF0aCBkPSJNMTAgMTBoMjB2MjBIMTB6bTIgMmgxNnYxNkgxMnoiLz48cGF0aCBkPSJNNTAgNTBoMjB2MjBINTB6bTIgMmgxNnYxNkg1MnoiLz48L2c+PC9nPjwvc3ZnPg==');
-            color: var(--text-light);
-            text-align: center;
-            overflow-x: hidden;
+            font-family: var(--font-sans);
             margin: 0;
-            padding: 30px 24px;
             min-height: 100vh;
+            color: var(--sap-navy);
+            background-color: #0077b6;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 59, 115, 0.35) 100%), url('assets/tv-bg.png');
+            background-size: cover;
+            background-position: center;
             display: flex;
             flex-direction: column;
             align-items: center;
+            padding: 22px 28px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Olas decorativas sutiles */
+        .waves-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            opacity: 0.32;
+        }
+
+        .waves-bg svg {
+            width: 112%;
+            height: 112%;
+            animation: liquidDrift 12s ease-in-out infinite;
+        }
+
+        @keyframes liquidDrift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-3%, -2%) scale(1.04); }
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
         }
 
         .top-bar {
+            position: relative;
+            z-index: 2;
             width: 100%;
-            max-width: 1000px;
+            max-width: 1120px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            height: 62px;
+            width: auto;
+            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.92));
         }
 
         .meta-pills {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
         .pill {
-            background: rgba(241, 196, 15, 0.14);
-            border: 1px solid rgba(241, 196, 15, 0.5);
-            color: var(--jungle-yellow);
-            padding: 5px 14px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid #ffffff;
+            color: var(--sap-navy);
+            padding: 7px 15px;
             border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 700;
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 800;
             text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: 0 6px 18px rgba(0, 40, 85, 0.14);
         }
 
         .btn-sound {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: var(--text-light);
-            padding: 6px 14px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+            padding: 8px 16px;
             border-radius: 999px;
             cursor: pointer;
-            font-family: 'Poppins', sans-serif;
+            font-family: var(--font-display);
             font-weight: 700;
             font-size: 0.8rem;
         }
 
-        h1 {
-            font-family: var(--font-header);
-            font-size: clamp(2.4rem, 5vw, 4rem);
-            margin: 10px 0 35px;
-            color: var(--jungle-yellow);
-            text-transform: uppercase;
-            letter-spacing: 4px;
-            text-shadow: 0 0 18px rgba(241, 196, 15, 0.55);
-        }
-
-        #contenedor-barras {
+        .stage {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 980px;
+            flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 24px;
-            width: 100%;
-            max-width: 950px;
-            margin: 0 auto;
-        }
-
-        .pista-jugador {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            font-family: var(--font-header);
-            font-size: 1.8rem;
-            color: var(--jungle-yellow);
-            background: rgba(26, 26, 26, 0.65);
-            padding: 12px 22px;
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: opacity 0.3s, border-color 0.3s;
-        }
-
-        .pista-jugador.eliminado {
-            opacity: 0.45;
-            border-color: var(--jungle-red);
-        }
-
-        .nombre-label {
-            width: 170px;
-            text-align: left;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .barra-fondo {
-            flex-grow: 1;
-            height: 54px;
-            background: var(--jungle-black);
-            border-radius: var(--sinuous-border-bar);
-            overflow: hidden;
-            border: 3px solid #333;
-            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
-            position: relative;
-        }
-
-        .barra-relleno {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #b7950b 0%, var(--jungle-yellow) 100%);
-            transition: width 0.06s linear;
-            border-radius: var(--sinuous-border-bar);
-            box-shadow: 0 0 15px rgba(241, 196, 15, 0.5);
-        }
-
-        .llenando-activa {
-            box-shadow: 0 0 28px rgba(46, 204, 113, 0.85);
-            background: linear-gradient(90deg, #27ae60 0%, var(--jungle-yellow) 100%) !important;
-        }
-
-        .estado-chip {
-            min-width: 130px;
-            font-family: 'Poppins', sans-serif;
-            font-size: 0.82rem;
-            font-weight: 700;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: #222;
-            color: #aaa;
-            text-transform: uppercase;
-        }
-
-        .estado-chip.ok { background: rgba(46, 204, 113, 0.22); color: var(--jungle-green); }
-        .estado-chip.wait { background: rgba(241, 196, 15, 0.2); color: var(--jungle-yellow); }
-        .estado-chip.dead { background: rgba(231, 76, 60, 0.25); color: var(--jungle-red); }
-
-        #lobby-panel {
-            display: none;
-            gap: 30px;
             align-items: center;
             justify-content: center;
-            flex-wrap: wrap;
-            max-width: 950px;
-            width: 100%;
-            margin-top: 10px;
+            padding: 16px 0;
         }
 
-        .qr-card {
-            background: rgba(26, 26, 26, 0.85);
-            border: 2px solid var(--jungle-yellow);
-            border-radius: 20px;
-            padding: 20px;
+        .glass-card {
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1.5px solid #ffffff;
+            border-radius: 36px;
+            box-shadow: 0 28px 70px -15px rgba(0, 40, 85, 0.34);
+            padding: 34px 36px;
+            width: 100%;
             text-align: center;
+            animation: popIn 0.35s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        .team-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: #ffffff;
+            border: 2px solid var(--team-color);
+            padding: 8px 20px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 22px rgba(0, 40, 85, 0.12);
+        }
+
+        .team-banner img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+        }
+
+        .team-banner span {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 1rem;
+            text-transform: uppercase;
+            color: var(--team-color);
+            letter-spacing: 0.04em;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: clamp(2rem, 4.5vw, 3.3rem);
+            margin: 8px 0 12px;
+            color: var(--sap-navy);
+            letter-spacing: -0.025em;
+            line-height: 1.08;
+        }
+
+        /* LOBBY */
+        #lobby-panel {
+            display: none;
+            width: 100%;
+            max-width: 780px;
+        }
+
+        .lobby-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 28px;
+            align-items: center;
+            text-align: left;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 680px) {
+            .lobby-grid { grid-template-columns: 1fr; text-align: center; }
         }
 
         #display-qr {
-            background: #fff;
-            padding: 12px;
-            border-radius: 12px;
+            background: #ffffff;
+            padding: 14px;
+            border-radius: 20px;
             display: inline-block;
-            margin: 10px 0;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 10px 25px rgba(0, 40, 85, 0.1);
         }
 
-        #scoreboard-tv {
-            margin-top: 34px;
-            background: rgba(26, 26, 26, 0.7);
-            border: 1px solid rgba(241, 196, 15, 0.3);
+        .device-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
             border-radius: 16px;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 0.9rem;
+            background: #f1f5f9;
+            color: #475569;
+            margin-top: 10px;
+        }
+
+        .device-pill.ready { background: #d1fae5; color: #047857; }
+        .device-pill.connected { background: #fef3c7; color: #b45309; }
+
+        /* JUEGO EN VIVO */
+        #juego-panel {
+            display: none;
+            width: 100%;
+            max-width: 920px;
+        }
+
+        .hud-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 640px) {
+            .hud-row { grid-template-columns: 1fr; }
+        }
+
+        .hud-box {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 22px;
+            padding: 14px 18px;
+        }
+
+        .hud-label {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #62748e;
+        }
+
+        .hud-value {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--sap-navy);
+            margin-top: 2px;
+        }
+
+        .hud-value.urgent { color: var(--sap-red); }
+
+        .turn-stage {
+            background: #ffffff;
+            border: 3px solid var(--team-color);
+            border-radius: 30px;
+            padding: 28px 24px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(0, 40, 85, 0.12);
+        }
+
+        .player-tag {
+            display: inline-block;
+            background: var(--sap-sun);
+            color: var(--sap-navy);
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 0.95rem;
+            padding: 6px 20px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .countdown-big {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: clamp(4.2rem, 11vw, 7rem);
+            line-height: 1;
+            margin: 14px 0 10px;
+            color: var(--sap-navy);
+            font-variant-numeric: tabular-nums;
+            transition: color 0.2s;
+        }
+
+        .countdown-big.balanced { color: var(--sap-emerald); }
+        .countdown-big.unbalanced { color: var(--sap-amber); }
+
+        .balance-bar-wrap {
+            width: 100%;
+            max-width: 640px;
+            height: 36px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            margin: 16px auto;
+            overflow: hidden;
+            border: 2px solid #cbd5e1;
+        }
+
+        .balance-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--sap-blue) 0%, var(--sap-cyan) 100%);
+            transition: width 0.08s linear, background 0.2s;
+            border-radius: 999px;
+        }
+
+        .balance-bar-fill.active {
+            background: linear-gradient(90deg, #009767 0%, #00bb7f 100%);
+        }
+
+        .turn-status-text {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin: 6px 0 0;
+        }
+
+        /* OVERLAY CAMBIO DE JUGADOR (2 SEGUNDOS) */
+        .switch-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #0047ff 0%, #003b73 100%);
+            color: #ffffff;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 10;
+            animation: popIn 0.25s ease;
+        }
+
+        .switch-overlay h2 {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            color: var(--sap-sun);
+            margin: 0 0 8px;
+            text-transform: uppercase;
+        }
+
+        .switch-overlay p {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* SCOREBOARD */
+        #scoreboard-tv {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            border: 1.5px solid #ffffff;
+            border-radius: 22px;
             padding: 14px 24px;
-            max-width: 600px;
+            max-width: 720px;
             width: 100%;
             display: none;
         }
@@ -203,66 +396,141 @@
         .score-items {
             display: flex;
             justify-content: center;
-            gap: 20px;
+            gap: 12px;
             flex-wrap: wrap;
             margin-top: 8px;
         }
 
+        /* GANADOR / FIN DE TIEMPO */
         #ganador-overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.92);
+            background: radial-gradient(circle at 50% 35%, rgba(0, 180, 216, 0.35) 0%, rgba(0, 59, 115, 0.94) 65%, #061830 100%);
+            backdrop-filter: blur(10px);
             flex-direction: column;
             justify-content: center;
             align-items: center;
             z-index: 100;
-            padding: 20px;
+            padding: 24px;
+            color: #ffffff;
+            text-align: center;
+            cursor: pointer;
         }
 
         #ganador-overlay h2 {
-            font-family: var(--font-header);
-            font-size: clamp(3.5rem, 8vw, 6.5rem);
-            color: var(--jungle-yellow);
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: clamp(3rem, 7vw, 5.5rem);
+            color: var(--sap-sun);
             text-transform: uppercase;
             margin: 10px 0;
-            text-shadow: 0 0 30px var(--jungle-yellow);
+            text-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
         }
-
-        #ganador-overlay p { font-size: 1.6rem; margin: 0; }
     </style>
 </head>
 <body>
 
+    <div class="waves-bg">
+        <svg viewBox="0 0 1200 700" preserveAspectRatio="none">
+            <path d="M0,180 C320,90 620,280 1200,150 L1200,700 L0,700 Z" fill="#90E0EF" opacity="0.25"/>
+            <path d="M0,320 C400,220 750,420 1200,290 L1200,700 L0,700 Z" fill="#48CAE4" opacity="0.25"/>
+            <path d="M0,480 C360,390 820,560 1200,450 L1200,700 L0,700 Z" fill="#00B4D8" opacity="0.25"/>
+        </svg>
+    </div>
+
     <div class="top-bar">
-        <div class="meta-pills">
-            <span class="pill" id="pill-modo">MODO: TIEMPO</span>
-            <span class="pill" id="pill-dificultad">DIFICULTAD: NORMAL</span>
+        <div class="brand-row">
+            <img class="brand-logo" src="assets/logo.png" alt="SAP Summer">
+            <div class="meta-pills">
+                <span class="pill" id="pill-modo">RELEVO · 10S C/U</span>
+                <span class="pill" id="pill-dificultad">DIFICULTAD: NORMAL</span>
+            </div>
         </div>
         <button class="btn-sound" id="btn-sound" onclick="toggleAudio()">🔊 Sonido: ON</button>
     </div>
 
-    <h1 id="titulo">Esperando Exploradores...</h1>
-
-    <div id="lobby-panel">
-        <div class="qr-card">
-            <div style="font-family: var(--font-header); font-size: 1.3rem; color: var(--jungle-yellow); letter-spacing: 1px;">ESCANEÁ PARA UNIRTE</div>
-            <div id="display-qr"></div>
-            <div id="qr-url-label" style="font-size: 0.75rem; opacity: 0.75;"></div>
+    <main class="stage">
+        <!-- ESPERANDO -->
+        <div id="esperando-panel" class="glass-card" style="max-width: 680px;">
+            <h1>RETO DE EQUILIBRIO</h1>
+            <p style="font-size: 1.05rem; color: #334155; font-weight: 600; margin: 0;">
+                Esperando que el anfitrión prepare el siguiente equipo en la isla...
+            </p>
         </div>
-    </div>
 
-    <div id="contenedor-barras"></div>
+        <!-- LOBBY -->
+        <div id="lobby-panel" class="glass-card">
+            <div class="team-banner" id="lobby-team-banner">
+                <img id="lobby-team-emblem" src="assets/emblems/estrella-azul.png" alt="Equipo">
+                <span id="lobby-team-name">Estrellas Azules</span>
+            </div>
+            <h1>ESCANEÁ EL TELÉFONO DEL EQUIPO</h1>
+            <div class="lobby-grid">
+                <div style="text-align: center;">
+                    <div id="display-qr"></div>
+                    <div id="qr-url-label" style="font-size: 0.72rem; color: #64748b; margin-top: 4px;"></div>
+                </div>
+                <div>
+                    <p style="font-size: 1rem; font-weight: 600; color: #1e293b; margin: 0 0 8px;">
+                        Un solo dispositivo para todo el equipo. Cada integrante debe sumar <strong>10 segundos en equilibrio</strong> y pasar el teléfono al siguiente.
+                    </p>
+                    <div id="lobby-device-pill" class="device-pill">⏳ Esperando conexión del teléfono...</div>
+                </div>
+            </div>
+        </div>
 
-    <div id="scoreboard-tv">
-        <div style="font-family: var(--font-header); color: var(--jungle-yellow); letter-spacing: 1px; font-size: 1.2rem;">MARCADOR DE SESIÓN</div>
-        <div class="score-items" id="score-items"></div>
-    </div>
+        <!-- JUGANDO -->
+        <div id="juego-panel" class="glass-card">
+            <div class="team-banner" id="play-team-banner">
+                <img id="play-team-emblem" src="assets/emblems/estrella-azul.png" alt="Equipo">
+                <span id="play-team-name">Estrellas Azules</span>
+            </div>
+
+            <div class="hud-row">
+                <div class="hud-box">
+                    <div class="hud-label">Tiempo Total</div>
+                    <div class="hud-value" id="tv-total-time">02:00</div>
+                </div>
+                <div class="hud-box">
+                    <div class="hud-label">Turno Actual</div>
+                    <div class="hud-value" id="tv-player-num">#1</div>
+                </div>
+                <div class="hud-box">
+                    <div class="hud-label">Completados</div>
+                    <div class="hud-value" id="tv-completed">0 🏆</div>
+                </div>
+            </div>
+
+            <div class="turn-stage" id="turn-stage">
+                <span class="player-tag" id="tv-player-tag">JUGADOR #1</span>
+                <div class="countdown-big" id="tv-player-countdown">10.0s</div>
+                <div class="balance-bar-wrap">
+                    <div class="balance-bar-fill" id="tv-balance-bar"></div>
+                </div>
+                <p class="turn-status-text" id="tv-turn-status">TOMA EL EQUILIBRIO PARA COMENZAR</p>
+
+                <div class="switch-overlay" id="switch-overlay">
+                    <h2>¡CAMBIO DE JUGADOR!</h2>
+                    <p id="switch-overlay-msg">¡Excelente! Pasa el teléfono al Jugador #2</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="scoreboard-tv">
+            <div style="font-family: var(--font-display); font-weight: 900; color: var(--sap-navy); letter-spacing: 0.06em; font-size: 0.95rem;">
+                RANKING DE EQUIPOS · SAP SUMMER
+            </div>
+            <div class="score-items" id="score-items"></div>
+        </div>
+    </main>
 
     <div id="ganador-overlay" onclick="resetUI()">
-        <p>CONQUISTADOR DE LA JUNGLA</p>
-        <h2 id="ganador-texto"></h2>
-        <p style="font-size: 1rem; opacity: 0.7; margin-top: 28px;">Haz click para continuar</p>
+        <img id="win-team-emblem" src="assets/emblems/estrella-azul.png" alt="Equipo" style="width: 96px; height: 96px; object-fit: contain; margin-bottom: 10px;">
+        <p style="font-family: var(--font-display); font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin: 0;">¡TIEMPO COMPLETADO!</p>
+        <h2 id="ganador-texto">ESTRELLAS AZULES</h2>
+        <p id="ganador-score" style="font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; margin: 4px 0;"></p>
+        <p style="font-size: 0.95rem; opacity: 0.78; margin-top: 26px;">Haz click para volver a esperar</p>
     </div>
 
     <script>
@@ -280,13 +548,28 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        let configJuego = { estado: 'esperando', cantidadJugadores: 0, tiempoLimiteSecs: 10, modo: 'tiempo', dificultad: 'normal', nombres: {} };
-        let jugadoresData = {};
-        let progresoJugadores = { p1: 0, p2: 0, p3: 0, p4: 0 };
+        let configJuego = {
+            estado: 'esperando',
+            duracionTotalSecs: 120,
+            tiempoJugadorSecs: 10,
+            dificultad: 'normal',
+            equipo: { id: 'estrellas', nombre: 'Estrellas Azules', color: '#0047FF', emblem: 'assets/emblems/estrella-azul.png' }
+        };
+        let p1Data = {};
         let animationFrameId = null;
         let ultimoFrameMs = 0;
         let rondaActivaId = null;
-        let ganadorDeclarado = false;
+        let rondaFinalizada = false;
+
+        // Estado autoritativo del turno en display.html
+        let jugadorNumero = 1;
+        let turnosCompletados = 0;
+        let playerRemaining = 10;
+        let faseTurno = 'esperando_equilibrio'; // 'esperando_equilibrio' | 'equilibrando' | 'cambio_jugador'
+        let cambioFinMs = 0;
+        let ultimoSyncFirebaseMs = 0;
+        let ultimaFaseSync = '';
+
         let sonidoActivo = true;
         let audioCtx = null;
         let qrInicializado = false;
@@ -309,7 +592,6 @@
             const ctx = getAudioCtx();
             if (!ctx) return;
             if (ctx.state === 'suspended') ctx.resume();
-
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = tipo;
@@ -323,9 +605,14 @@
         }
 
         function sonarInicio() {
-            reproducirTono(523.25, 0.15, 'triangle');
-            setTimeout(() => reproducirTono(659.25, 0.15, 'triangle'), 140);
-            setTimeout(() => reproducirTono(783.99, 0.3, 'triangle'), 280);
+            reproducirTono(523.25, 0.14, 'triangle');
+            setTimeout(() => reproducirTono(659.25, 0.14, 'triangle'), 130);
+            setTimeout(() => reproducirTono(783.99, 0.28, 'triangle'), 260);
+        }
+
+        function sonarCambioJugador() {
+            reproducirTono(659.25, 0.12, 'triangle');
+            setTimeout(() => reproducirTono(880, 0.22, 'triangle'), 110);
         }
 
         function sonarVictoria() {
@@ -342,58 +629,52 @@
             box.innerHTML = '';
             new QRCode(box, {
                 text: playerUrl,
-                width: 160,
-                height: 160,
-                colorDark: '#050505',
+                width: 170,
+                height: 170,
+                colorDark: '#003b73',
                 colorLight: '#ffffff'
             });
             qrInicializado = true;
         }
 
+        function aplicarTemaEquipo() {
+            const eq = configJuego.equipo || { nombre: 'Equipo SAP Summer', color: '#0047FF', emblem: 'assets/emblems/estrella-azul.png' };
+            document.documentElement.style.setProperty('--team-color', eq.color || '#0047FF');
+            ['lobby', 'play'].forEach(prefix => {
+                const img = document.getElementById(`${prefix}-team-emblem`);
+                const name = document.getElementById(`${prefix}-team-name`);
+                if (img) img.src = eq.emblem;
+                if (name) name.innerText = eq.nombre;
+            });
+        }
+
         function actualizarPills() {
-            const modoText = configJuego.modo === 'supervivencia' ? 'MODO: ÚLTIMO EN PIE' : `MODO: TIEMPO (${configJuego.tiempoLimiteSecs || 10}s)`;
-            document.getElementById('pill-modo').innerText = modoText;
+            const tJug = configJuego.tiempoJugadorSecs || configJuego.tiempoLimiteSecs || 10;
+            const tTot = configJuego.duracionTotalSecs || 120;
+            document.getElementById('pill-modo').innerText = `RELEVO · ${tJug}S C/U · TOTAL ${tTot}S`;
             document.getElementById('pill-dificultad').innerText = `DIFICULTAD: ${(configJuego.dificultad || 'normal').toUpperCase()}`;
+            aplicarTemaEquipo();
         }
 
-        function renderPistas(esLobby) {
-            const contenedor = document.getElementById('contenedor-barras');
-            contenedor.innerHTML = '';
-            const cantidad = configJuego.cantidadJugadores || 0;
-
-            for (let i = 1; i <= cantidad; i++) {
-                const pid = `p${i}`;
-                const nombreJugador = (configJuego.nombres && configJuego.nombres[pid]) || `Explorador ${i}`;
-                contenedor.innerHTML += `
-                    <div class="pista-jugador" id="pista-${pid}">
-                        <span class="nombre-label">${nombreJugador}</span>
-                        <div class="barra-fondo">
-                            <div id="barra-${pid}" class="barra-relleno"></div>
-                        </div>
-                        <span class="estado-chip" id="chip-${pid}">${esLobby ? 'Esperando' : 'Listo'}</span>
-                    </div>
-                `;
+        function actualizarLobbyDevicePill() {
+            const pill = document.getElementById('lobby-device-pill');
+            if (p1Data.listo) {
+                pill.className = 'device-pill ready';
+                pill.innerText = '✅ Dispositivo calibrado y listo para iniciar';
+            } else if (p1Data.ocupado) {
+                pill.className = 'device-pill connected';
+                pill.innerText = '📱 Dispositivo conectado · Calibrando...';
+            } else {
+                pill.className = 'device-pill';
+                pill.innerText = '⏳ Esperando conexión del teléfono...';
             }
         }
 
-        function actualizarChipsLobby() {
-            const cantidad = configJuego.cantidadJugadores || 0;
-            for (let i = 1; i <= cantidad; i++) {
-                const pid = `p${i}`;
-                const j = jugadoresData[pid] || {};
-                const chip = document.getElementById(`chip-${pid}`);
-                if (!chip) continue;
-                if (j.listo) {
-                    chip.innerText = 'Calibrado';
-                    chip.className = 'estado-chip ok';
-                } else if (j.ocupado) {
-                    chip.innerText = 'Conectado';
-                    chip.className = 'estado-chip wait';
-                } else {
-                    chip.innerText = 'Esperando';
-                    chip.className = 'estado-chip';
-                }
-            }
+        function formatearReloj(segs) {
+            const s = Math.max(0, Math.ceil(segs));
+            const min = Math.floor(s / 60);
+            const sec = s % 60;
+            return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
         }
 
         db.ref('juego/config').on('value', snap => {
@@ -401,18 +682,26 @@
             configJuego = snap.val();
             actualizarPills();
 
+            const esperandoEl = document.getElementById('esperando-panel');
+            const lobbyEl = document.getElementById('lobby-panel');
+            const juegoEl = document.getElementById('juego-panel');
+            const ganadorEl = document.getElementById('ganador-overlay');
+
             if (configJuego.estado === 'lobby') {
                 rondaActivaId = null;
-                ganadorDeclarado = false;
+                rondaFinalizada = false;
                 cancelAnimationFrame(animationFrameId);
-                document.getElementById('titulo').innerText = 'Sala Abierta · Escaneá para Jugar';
-                document.getElementById('lobby-panel').style.display = 'flex';
-                document.getElementById('ganador-overlay').style.display = 'none';
+                esperandoEl.style.display = 'none';
+                lobbyEl.style.display = 'block';
+                juegoEl.style.display = 'none';
+                ganadorEl.style.display = 'none';
                 generarQRDisplay();
-                renderPistas(true);
-                actualizarChipsLobby();
+                actualizarLobbyDevicePill();
             } else if (configJuego.estado === 'jugando') {
-                document.getElementById('lobby-panel').style.display = 'none';
+                esperandoEl.style.display = 'none';
+                lobbyEl.style.display = 'none';
+                juegoEl.style.display = 'block';
+                ganadorEl.style.display = 'none';
                 const nuevoId = configJuego.iniciadoEn || 'activo';
                 if (rondaActivaId !== nuevoId) {
                     rondaActivaId = nuevoId;
@@ -420,21 +709,19 @@
                 }
             } else if (configJuego.estado === 'esperando') {
                 rondaActivaId = null;
-                ganadorDeclarado = false;
+                rondaFinalizada = false;
                 cancelAnimationFrame(animationFrameId);
-                document.getElementById('titulo').innerText = 'Esperando Exploradores...';
-                document.getElementById('lobby-panel').style.display = 'none';
-                document.getElementById('contenedor-barras').innerHTML = '';
-                document.getElementById('ganador-overlay').style.display = 'none';
+                esperandoEl.style.display = 'block';
+                lobbyEl.style.display = 'none';
+                juegoEl.style.display = 'none';
+                ganadorEl.style.display = 'none';
             }
         });
 
-        db.ref('juego/jugadores').on('value', snap => {
-            jugadoresData = snap.val() || {};
+        db.ref('juego/jugadores/p1').on('value', snap => {
+            p1Data = snap.val() || {};
             if (configJuego.estado === 'lobby') {
-                actualizarChipsLobby();
-            } else if (configJuego.estado === 'jugando' && !ganadorDeclarado) {
-                verificarSupervivencia();
+                actualizarLobbyDevicePill();
             }
         });
 
@@ -453,136 +740,164 @@
             }
             tvBoard.style.display = 'block';
             itemsNode.innerHTML = entries.map(([nombre, pts]) => `
-                <span class="pill">${nombre}: ${pts} 🏆</span>
+                <span class="pill">${nombre}: ${pts} jug. 🏆</span>
             `).join('');
         });
 
         function iniciarRonda() {
-            ganadorDeclarado = false;
-            document.getElementById('titulo').innerText = '¡MANTÉN EL EQUILIBRIO!';
-            document.getElementById('ganador-overlay').style.display = 'none';
-            progresoJugadores = { p1: 0, p2: 0, p3: 0, p4: 0 };
-            renderPistas(false);
+            rondaFinalizada = false;
+            jugadorNumero = 1;
+            turnosCompletados = 0;
+            playerRemaining = configJuego.tiempoJugadorSecs || configJuego.tiempoLimiteSecs || 10;
+            faseTurno = 'esperando_equilibrio';
+            document.getElementById('switch-overlay').style.display = 'none';
             sonarInicio();
 
+            sincronizarTurnoFirebase(true, configJuego.duracionTotalSecs || 120);
             cancelAnimationFrame(animationFrameId);
             ultimoFrameMs = performance.now();
-            animationFrameId = requestAnimationFrame(actualizarBarras);
+            animationFrameId = requestAnimationFrame(loopJuego);
         }
 
-        function verificarSupervivencia() {
-            if (configJuego.modo !== 'supervivencia') return;
-            const cantidad = configJuego.cantidadJugadores || 0;
-            if (cantidad <= 1) return;
-
-            let activos = [];
-            let conectados = 0;
-
-            for (let i = 1; i <= cantidad; i++) {
-                const pid = `p${i}`;
-                const j = jugadoresData[pid] || {};
-                const pista = document.getElementById(`pista-${pid}`);
-                const chip = document.getElementById(`chip-${pid}`);
-                if (j.ocupado) conectados++;
-                if (j.eliminado) {
-                    if (pista) pista.classList.add('eliminado');
-                    if (chip) {
-                        chip.innerText = 'Eliminado';
-                        chip.className = 'estado-chip dead';
-                    }
-                } else if (j.ocupado) {
-                    activos.push(i);
-                }
+        function sincronizarTurnoFirebase(forzar, totalRemaining) {
+            const ahora = Date.now();
+            if (!forzar && faseTurno === ultimaFaseSync && (ahora - ultimoSyncFirebaseMs < 180)) {
+                return;
             }
-
-            if (conectados >= 2 && activos.length === 1) {
-                declararGanador(activos[0]);
-            }
+            ultimoSyncFirebaseMs = ahora;
+            ultimaFaseSync = faseTurno;
+            db.ref('juego/jugadores/turno').set({
+                fase: faseTurno,
+                jugadorNumero,
+                playerRemaining: Number(Math.max(0, playerRemaining).toFixed(1)),
+                totalRemaining: Number(Math.max(0, totalRemaining).toFixed(1)),
+                turnosCompletados,
+                updatedAt: ahora
+            }).catch(() => {});
         }
 
-        function actualizarBarras(ahoraMs) {
-            if (configJuego.estado !== 'jugando' || ganadorDeclarado) return;
+        function loopJuego(ahoraMs) {
+            if (configJuego.estado !== 'jugando' || rondaFinalizada) return;
 
             const dtSecs = Math.min(0.1, (ahoraMs - ultimoFrameMs) / 1000);
             ultimoFrameMs = ahoraMs;
 
-            const duracion = Math.max(1, configJuego.tiempoLimiteSecs || 10);
-            const incremento = (100 / duracion) * dtSecs;
+            const duracionTotal = Math.max(1, configJuego.duracionTotalSecs || 120);
+            const iniciadoEn = configJuego.iniciadoEn || Date.now();
+            const totalRemaining = Math.max(0, duracionTotal - (Date.now() - iniciadoEn) / 1000);
 
-            for (let i = 1; i <= configJuego.cantidadJugadores; i++) {
-                const pid = `p${i}`;
-                const j = jugadoresData[pid] || {};
-                const barNode = document.getElementById(`barra-${pid}`);
-                const chip = document.getElementById(`chip-${pid}`);
-                if (!barNode) continue;
+            // Actualizar reloj total (siempre corre, incluso durante pausa de cambio)
+            const totalTimeEl = document.getElementById('tv-total-time');
+            totalTimeEl.innerText = formatearReloj(totalRemaining);
+            totalTimeEl.className = 'hud-value' + (totalRemaining <= 10 ? ' urgent' : '');
 
-                if (j.eliminado) {
-                    barNode.classList.remove('llenando-activa');
-                    continue;
+            if (totalRemaining <= 0) {
+                finalizarRonda();
+                return;
+            }
+
+            const metaJugador = Math.max(1, configJuego.tiempoJugadorSecs || configJuego.tiempoLimiteSecs || 10);
+            const equilibrado = !!p1Data.estaLlenando;
+            const switchEl = document.getElementById('switch-overlay');
+            const countdownEl = document.getElementById('tv-player-countdown');
+            const barEl = document.getElementById('tv-balance-bar');
+            const statusEl = document.getElementById('tv-turn-status');
+
+            if (faseTurno === 'cambio_jugador') {
+                const pausaRestanteMs = cambioFinMs - Date.now();
+                if (pausaRestanteMs <= 0) {
+                    // Termina la pausa de 2 segundos -> espera a que el nuevo jugador tome equilibrio
+                    jugadorNumero += 1;
+                    playerRemaining = metaJugador;
+                    faseTurno = 'esperando_equilibrio';
+                    switchEl.style.display = 'none';
+                } else {
+                    switchEl.style.display = 'flex';
+                    document.getElementById('switch-overlay-msg').innerText =
+                        `¡Excelente! Pasa el teléfono al Jugador #${jugadorNumero + 1} (${(pausaRestanteMs / 1000).toFixed(1)}s)`;
                 }
+            } else {
+                switchEl.style.display = 'none';
 
-                if (j.estaLlenando) {
-                    if (configJuego.modo === 'supervivencia') {
-                        barNode.style.width = '100%';
-                    } else {
-                        progresoJugadores[pid] = Math.min(100, progresoJugadores[pid] + incremento);
-                        barNode.style.width = progresoJugadores[pid] + '%';
-                    }
-                    barNode.classList.add('llenando-activa');
-                    if (chip) {
-                        chip.innerText = 'Estable';
-                        chip.className = 'estado-chip ok';
-                    }
+                if (equilibrado) {
+                    faseTurno = 'equilibrando';
+                    playerRemaining = Math.max(0, playerRemaining - dtSecs);
+                    countdownEl.className = 'countdown-big balanced';
+                    barEl.className = 'balance-bar-fill active';
+                    statusEl.innerText = '¡EQUILIBRADO! DESCONTANDO...';
+                    statusEl.style.color = 'var(--sap-emerald)';
 
-                    if (configJuego.modo !== 'supervivencia' && progresoJugadores[pid] >= 100) {
-                        declararGanador(i);
-                        return;
+                    if (playerRemaining <= 0) {
+                        turnosCompletados += 1;
+                        faseTurno = 'cambio_jugador';
+                        cambioFinMs = Date.now() + 2000;
+                        sonarCambioJugador();
+                        confetti({
+                            particleCount: 35,
+                            spread: 60,
+                            origin: { y: 0.65 },
+                            colors: ['#26ccff', '#FFD100', '#0047FF', '#00bb7f']
+                        });
+                        sincronizarTurnoFirebase(true, totalRemaining);
                     }
                 } else {
-                    barNode.classList.remove('llenando-activa');
-                    if (chip && !j.eliminado) {
-                        chip.innerText = j.ocupado ? 'Inclinado' : 'Sin tótem';
-                        chip.className = 'estado-chip wait';
+                    if (faseTurno === 'equilibrando') {
+                        // Perdió el equilibrio: queda pausado en el segundo actual
+                        statusEl.innerText = `¡DESEQUILIBRADO! VUELVE AL CENTRO (${playerRemaining.toFixed(1)}s)`;
+                        statusEl.style.color = 'var(--sap-amber)';
+                        countdownEl.className = 'countdown-big unbalanced';
+                    } else {
+                        statusEl.innerText = 'TOMA EL EQUILIBRIO PARA COMENZAR';
+                        statusEl.style.color = 'var(--sap-navy)';
+                        countdownEl.className = 'countdown-big';
                     }
+                    barEl.className = 'balance-bar-fill';
                 }
             }
 
-            animationFrameId = requestAnimationFrame(actualizarBarras);
+            document.getElementById('tv-player-num').innerText = `#${jugadorNumero}`;
+            document.getElementById('tv-player-tag').innerText = `JUGADOR #${jugadorNumero}`;
+            document.getElementById('tv-completed').innerText = `${turnosCompletados} 🏆`;
+            countdownEl.innerText = `${Math.max(0, playerRemaining).toFixed(1)}s`;
+            barEl.style.width = `${Math.max(0, (playerRemaining / metaJugador) * 100)}%`;
+
+            sincronizarTurnoFirebase(false, totalRemaining);
+            animationFrameId = requestAnimationFrame(loopJuego);
         }
 
-        function declararGanador(numeroJugador) {
-            if (ganadorDeclarado) return;
-            ganadorDeclarado = true;
-            configJuego.estado = 'terminado';
+        function finalizarRonda() {
+            if (rondaFinalizada) return;
+            rondaFinalizada = true;
             cancelAnimationFrame(animationFrameId);
 
-            const pid = `p${numeroJugador}`;
-            const nombreGanador = (configJuego.nombres && configJuego.nombres[pid]) || `JUGADOR ${numeroJugador}`;
-
-            document.getElementById('ganador-texto').innerText = nombreGanador;
+            const eq = configJuego.equipo || { nombre: 'Equipo SAP Summer', emblem: 'assets/emblems/estrella-azul.png' };
+            document.getElementById('win-team-emblem').src = eq.emblem;
+            document.getElementById('ganador-texto').innerText = eq.nombre;
+            document.getElementById('ganador-score').innerText = `${turnosCompletados} ${turnosCompletados === 1 ? 'jugador completado' : 'jugadores completados'}`;
             document.getElementById('ganador-overlay').style.display = 'flex';
             sonarVictoria();
 
-            // Notificar a Firebase para que todos los móviles (index.html) terminen la ronda
-            db.ref('juego/config/estado').set('terminado').catch(err => console.warn(err));
-            db.ref('juego/config/ganador').set({ id: pid, nombre: nombreGanador }).catch(() => {});
+            db.ref('juego/config/estado').set('terminado').catch(() => {});
+            db.ref('juego/jugadores/turno').update({
+                fase: 'terminado',
+                totalRemaining: 0,
+                turnosCompletados
+            }).catch(() => {});
 
-            // Sumar punto al marcador de sesión
-            const safeKey = nombreGanador.replace(/[.#$\[\]\/]/g, '_');
-            db.ref(`juego/marcador/${safeKey}`).transaction(curr => (curr || 0) + 1).catch(() => {});
+            const safeKey = eq.nombre.replace(/[.#$\[\]\/]/g, '_');
+            db.ref(`juego/marcador/${safeKey}`).set(turnosCompletados).catch(() => {});
 
             const duration = 4000;
             const end = Date.now() + duration;
             (function frame() {
-                confetti({ particleCount: 7, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#f1c40f', '#b7950b', '#ffffff'] });
-                confetti({ particleCount: 7, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#f1c40f', '#b7950b', '#ffffff'] });
-                confetti({ particleCount: 3, angle: 90, spread: 80, origin: { x: 0.5, y: 0 }, colors: ['#000000', '#333333'] });
+                confetti({ particleCount: 7, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#26ccff', '#FFD100', '#0047FF', '#88ff5a'] });
+                confetti({ particleCount: 7, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff5e7e', '#FFD100', '#ffa62d', '#26ccff'] });
                 if (Date.now() < end) requestAnimationFrame(frame);
             }());
         }
 
         function resetUI() {
-            db.ref('juego/config/estado').set('esperando').catch(err => console.warn(err));
+            db.ref('juego/config/estado').set('esperando').catch(() => {});
         }
     </script>
 </body>

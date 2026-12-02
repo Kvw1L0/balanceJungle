@@ -3,46 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Jungle Balance HQ</title>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>Admin - SAP Summer · Reto de Equilibrio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         :root {
-            --jungle-yellow: #f1c40f;
-            --jungle-green: #2ecc71;
-            --jungle-red: #e74c3c;
-            --jungle-black: #050505;
-            --jungle-dark-gray: #1a1a1a;
-            --text-light: #ecf0f1;
-            --font-header: 'Anton', sans-serif;
-            --font-body: 'Poppins', sans-serif;
-            --sinuous-border: 24px 12px 24px 12px / 12px 24px 12px 24px;
+            --sap-navy: #003b73;
+            --sap-blue: #0047ff;
+            --sap-blue-hover: #0039cc;
+            --sap-cyan: #00b4d8;
+            --sap-sky: #48cae4;
+            --sap-sand: #f6c87a;
+            --sap-sun: #ffd100;
+            --sap-emerald: #00bb7f;
+            --sap-amber: #f99c00;
+            --sap-red: #ef233c;
+            --font-display: 'Montserrat', sans-serif;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
         }
 
         * { box-sizing: border-box; }
 
         body {
-            font-family: var(--font-body);
-            padding: 16px;
-            background-color: var(--jungle-black);
-            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48ZyBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMyNjI2MjYiIGZpbGwtb3BhY2l0eT0iMC4yIj48cGF0aCBkPSJNMTAgMTBoMjB2MjBIMTB6bTIgMmgxNnYxNkgxMnoiLz48L2c+PC9nPjwvc3ZnPg==');
-            color: var(--text-light);
+            font-family: var(--font-sans);
+            margin: 0;
+            padding: 20px 16px;
+            min-height: 100vh;
+            color: var(--sap-navy);
+            background: linear-gradient(135deg, #0077b6 0%, #003b73 55%, #061830 100%);
+            background-image: linear-gradient(160deg, rgba(0, 59, 115, 0.55) 0%, rgba(6, 24, 48, 0.72) 100%), url('assets/tv-bg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
-            margin: 0;
         }
 
         .panel {
-            background: var(--jungle-dark-gray);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
             padding: 24px 28px;
-            border-radius: var(--sinuous-border);
-            border: 3px solid var(--jungle-yellow);
-            box-shadow: 0 0 24px rgba(241, 196, 15, 0.25);
-            max-width: 820px;
+            border-radius: 28px;
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 24px 60px -15px rgba(0, 40, 85, 0.35);
+            max-width: 900px;
             width: 100%;
         }
 
@@ -52,18 +60,38 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            border-bottom: 1px solid rgba(241, 196, 15, 0.25);
-            padding-bottom: 12px;
-            margin-bottom: 18px;
+            border-bottom: 1.5px solid rgba(0, 59, 115, 0.12);
+            padding-bottom: 14px;
+            margin-bottom: 20px;
         }
 
-        h2 {
-            font-family: var(--font-header);
+        .brand-lockup {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-lockup img {
+            height: 48px;
+            width: auto;
+            filter: drop-shadow(0 2px 6px rgba(0, 59, 115, 0.18));
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 900;
             text-transform: uppercase;
-            color: var(--jungle-yellow);
-            letter-spacing: 2px;
-            font-size: 1.9rem;
+            color: var(--sap-navy);
+            letter-spacing: -0.02em;
+            font-size: 1.45rem;
             margin: 0;
+        }
+
+        .subtitle {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #45556c;
+            margin: 2px 0 0;
         }
 
         .quick-links {
@@ -73,86 +101,87 @@
         }
 
         .btn-mini {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-light);
-            border: 1px solid rgba(241, 196, 15, 0.5);
-            padding: 6px 12px;
-            border-radius: 8px;
+            background: #f2f5f9;
+            color: var(--sap-navy);
+            border: 1.5px solid rgba(0, 59, 115, 0.16);
+            padding: 8px 13px;
+            border-radius: 12px;
             font-size: 0.78rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            transition: all 0.2s;
-            width: auto;
-            margin: 0;
-            box-shadow: none;
-            font-family: var(--font-body);
+            transition: all 0.2s ease;
+            font-family: var(--font-display);
         }
 
         .btn-mini:hover {
-            background: var(--jungle-yellow);
-            color: var(--jungle-black);
-            transform: none;
+            background: var(--sap-blue);
+            color: #ffffff;
+            border-color: var(--sap-blue);
         }
 
         .layout-grid {
             display: grid;
-            grid-template-columns: 1.2fr 1fr;
+            grid-template-columns: 1.15fr 1fr;
             gap: 20px;
             align-items: start;
         }
 
-        @media (max-width: 720px) {
+        @media (max-width: 760px) {
             .layout-grid { grid-template-columns: 1fr; }
-            .panel { padding: 18px; }
+            .panel { padding: 18px; border-radius: 22px; }
         }
 
         .section-box {
-            background: rgba(0, 0, 0, 0.35);
-            padding: 14px 16px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #f8fafc;
+            padding: 16px 18px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 59, 115, 0.1);
         }
 
         .section-title {
-            font-family: var(--font-header);
-            color: var(--jungle-yellow);
-            letter-spacing: 1px;
-            font-size: 1rem;
-            margin: 0 0 10px 0;
+            font-family: var(--font-display);
+            font-weight: 800;
+            color: var(--sap-navy);
+            letter-spacing: 0.06em;
+            font-size: 0.85rem;
+            margin: 0 0 12px 0;
             text-transform: uppercase;
         }
 
         label {
             display: block;
             text-align: left;
-            margin-top: 8px;
-            font-weight: 600;
-            color: var(--jungle-yellow);
+            margin-top: 10px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--sap-navy);
             text-transform: uppercase;
             font-size: 0.72rem;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.05em;
         }
 
         input[type="number"], input[type="text"], select {
             width: 100%;
-            padding: 9px 11px;
-            margin: 4px 0 8px;
+            padding: 10px 12px;
+            margin: 5px 0 8px;
             font-size: 0.92rem;
-            background: var(--jungle-black);
-            border: 1.5px solid rgba(236, 240, 241, 0.4);
-            color: var(--text-light);
-            border-radius: 8px;
-            font-family: var(--font-body);
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: var(--sap-navy);
+            border-radius: 14px;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         input:focus, select:focus {
             outline: none;
-            border-color: var(--jungle-yellow);
-            box-shadow: 0 0 8px rgba(241, 196, 15, 0.4);
+            border-color: var(--sap-blue);
+            box-shadow: 0 0 0 3px rgba(0, 71, 255, 0.15);
         }
 
         .row-2 {
@@ -161,18 +190,35 @@
             gap: 10px;
         }
 
-        .nombres-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px 10px;
-            margin-top: 6px;
+        .team-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 8px 12px;
+            margin-top: 4px;
+        }
+
+        .team-preview img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+        }
+
+        .team-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
         }
 
         .actions-stack {
             display: flex;
             flex-direction: column;
             gap: 10px;
-            margin-top: 14px;
+            margin-top: 16px;
         }
 
         .actions-row {
@@ -184,116 +230,146 @@
         button.btn-primary, button.btn-secondary, button.btn-danger {
             width: 100%;
             padding: 13px 14px;
-            font-size: 1.05rem;
-            font-family: var(--font-header);
+            font-size: 0.92rem;
+            font-family: var(--font-display);
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.04em;
             border: none;
             cursor: pointer;
-            border-radius: var(--sinuous-border);
+            border-radius: 16px;
             transition: all 0.2s ease;
         }
 
         button.btn-primary {
-            background: var(--jungle-yellow);
-            color: var(--jungle-black);
-            box-shadow: 0 4px 0 #b7950b;
+            background: var(--sap-blue);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(0, 71, 255, 0.28);
         }
-        button.btn-primary:hover { background: #f4d03f; transform: translateY(-2px); }
-        button.btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #b7950b; }
+        button.btn-primary:hover { background: var(--sap-blue-hover); transform: translateY(-1px); }
 
         button.btn-secondary {
-            background: #27ae60;
-            color: #fff;
-            box-shadow: 0 4px 0 #1e8449;
+            background: var(--sap-sun);
+            color: var(--sap-navy);
+            box-shadow: 0 6px 16px rgba(255, 209, 0, 0.32);
         }
-        button.btn-secondary:hover { background: #2ecc71; transform: translateY(-2px); }
+        button.btn-secondary:hover { background: #f2c600; transform: translateY(-1px); }
 
         button.btn-danger {
-            background: #c0392b;
-            color: #fff;
-            box-shadow: 0 4px 0 #922b21;
+            background: #fff0f2;
+            color: var(--sap-red);
+            border: 1.5px solid rgba(239, 35, 60, 0.3);
         }
-        button.btn-danger:hover { background: #e74c3c; transform: translateY(-2px); }
+        button.btn-danger:hover { background: var(--sap-red); color: #ffffff; }
 
-        .roster-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+        .live-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        .stat-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #62748e;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-val {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--sap-navy);
+            margin-top: 2px;
         }
 
         .roster-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(255, 255, 255, 0.04);
-            padding: 8px 12px;
-            border-radius: 8px;
+            background: #ffffff;
+            padding: 10px 12px;
+            border-radius: 14px;
             font-size: 0.88rem;
-            border-left: 4px solid #555;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #94a3b8;
         }
 
-        .roster-item.conectado { border-left-color: var(--jungle-yellow); }
-        .roster-item.llenando { border-left-color: var(--jungle-green); background: rgba(46, 204, 113, 0.1); }
-        .roster-item.eliminado { border-left-color: var(--jungle-red); opacity: 0.6; }
+        .roster-item.conectado { border-left-color: var(--sap-amber); }
+        .roster-item.llenando { border-left-color: var(--sap-emerald); background: #ecfdf5; }
 
         .badge {
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 3px 8px;
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 4px 10px;
             border-radius: 999px;
             text-transform: uppercase;
-            background: #333;
-            color: #ccc;
+            background: #e2e8f0;
+            color: #475569;
         }
-        .badge.conectado { background: rgba(241, 196, 15, 0.2); color: var(--jungle-yellow); }
-        .badge.llenando { background: rgba(46, 204, 113, 0.25); color: var(--jungle-green); }
-        .badge.eliminado { background: rgba(231, 76, 60, 0.25); color: var(--jungle-red); }
+        .badge.conectado { background: #fef3c7; color: #b45309; }
+        .badge.llenando { background: #d1fae5; color: #047857; }
+        .badge.cambio { background: #dbeafe; color: #1d4ed8; }
 
         .scoreboard-list {
             display: flex;
             flex-direction: column;
             gap: 6px;
             font-size: 0.85rem;
-            margin-top: 8px;
+            margin-top: 10px;
         }
 
         .score-row {
             display: flex;
             justify-content: space-between;
-            padding: 5px 10px;
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 6px;
+            align-items: center;
+            padding: 8px 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-weight: 600;
         }
 
         #status {
             text-align: center;
-            color: var(--jungle-yellow);
-            font-weight: 600;
-            font-size: 0.88rem;
+            color: var(--sap-navy);
+            font-weight: 700;
+            font-size: 0.84rem;
             margin-top: 12px;
             min-height: 1.3rem;
-            padding: 6px 10px;
-            border-radius: 8px;
+            padding: 8px 12px;
+            border-radius: 12px;
         }
 
         #status.error {
-            color: #ff7675;
-            background: rgba(231, 76, 60, 0.15);
-            border: 1px solid rgba(231, 76, 60, 0.4);
+            color: var(--sap-red);
+            background: #fff0f2;
+            border: 1px solid rgba(239, 35, 60, 0.35);
         }
 
         #status.ok {
-            color: var(--jungle-green);
-            background: rgba(46, 204, 113, 0.12);
+            color: #047857;
+            background: #ecfdf5;
+            border: 1px solid rgba(0, 187, 127, 0.35);
         }
 
-        /* Modal QR */
         .modal-backdrop {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(6, 24, 48, 0.82);
+            backdrop-filter: blur(8px);
             justify-content: center;
             align-items: center;
             z-index: 1000;
@@ -301,21 +377,22 @@
         }
 
         .modal-card {
-            background: var(--jungle-dark-gray);
-            border: 2px solid var(--jungle-yellow);
-            border-radius: 18px;
-            padding: 24px;
-            max-width: 340px;
+            background: #ffffff;
+            border-radius: 26px;
+            padding: 26px;
+            max-width: 360px;
             width: 100%;
             text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
         }
 
         #qr-box {
-            background: #fff;
+            background: #f8fafc;
             padding: 14px;
-            border-radius: 12px;
+            border-radius: 16px;
             display: inline-block;
             margin: 14px 0;
+            border: 1px solid #e2e8f0;
         }
     </style>
 </head>
@@ -323,9 +400,15 @@
 
     <div class="panel">
         <div class="header-bar">
-            <h2>Expedition Control</h2>
+            <div class="brand-lockup">
+                <img src="assets/logo.png" alt="SAP Summer">
+                <div>
+                    <h1>Control · Reto de Equilibrio</h1>
+                    <p class="subtitle">Dinámica de relevos · Dispositivo único por equipo</p>
+                </div>
+            </div>
             <div class="quick-links">
-                <button class="btn-mini" type="button" onclick="abrirModalQR()">QR Jugadores</button>
+                <button class="btn-mini" type="button" onclick="abrirModalQR()">QR Dispositivo</button>
                 <a class="btn-mini" href="index.html" target="_blank" rel="noopener">Vista Móvil</a>
                 <a class="btn-mini" href="display.html" target="_blank" rel="noopener">Pantalla TV</a>
             </div>
@@ -334,39 +417,43 @@
         <div class="layout-grid">
             <!-- Columna izquierda: Configuración -->
             <div class="section-box">
-                <p class="section-title">Configuración de Ronda</p>
+                <p class="section-title">Configuración del Equipo y Ronda</p>
 
-                <div class="row-2">
-                    <div>
-                        <label for="numJugadores">Exploradores (1-4)</label>
-                        <input type="number" id="numJugadores" value="4" min="1" max="4" oninput="generarInputsNombres()">
-                    </div>
-                    <div>
-                        <label for="tiempo">Tiempo (Segundos)</label>
-                        <input type="number" id="tiempo" value="15" min="3" max="300">
-                    </div>
+                <label for="equipoSelect">Equipo SAP Summer</label>
+                <select id="equipoSelect" onchange="actualizarPreviewEquipo()">
+                    <option value="estrellas">Estrellas Azules</option>
+                    <option value="tortugas">Tortugas Naranjas</option>
+                    <option value="pelicanos">Pelícanos Rojos</option>
+                    <option value="caballitos">Caballitos Verdes</option>
+                    <option value="cangrejos">Cangrejos Amarillos</option>
+                    <option value="delfines">Delfines Rosas</option>
+                </select>
+
+                <div class="team-preview" id="team-preview">
+                    <img id="team-emblem-preview" src="assets/emblems/estrella-azul.png" alt="Emblema">
+                    <span class="team-dot" id="team-dot-preview" style="background: #0047FF;"></span>
+                    <input type="text" id="equipoNombreCustom" maxlength="24" placeholder="Nombre del equipo (opcional)" style="margin: 0; border: none; padding: 4px 0; background: transparent;">
                 </div>
 
                 <div class="row-2">
                     <div>
-                        <label for="modo">Modo de Juego</label>
-                        <select id="modo" onchange="actualizarVisibilidadTiempo()">
-                            <option value="tiempo">Carrera por Tiempo</option>
-                            <option value="supervivencia">Último en Pie</option>
-                        </select>
+                        <label for="tiempoTotal">Tiempo Total (Seg)</label>
+                        <input type="number" id="tiempoTotal" value="120" min="15" max="600">
                     </div>
                     <div>
-                        <label for="dificultad">Dificultad</label>
-                        <select id="dificultad">
-                            <option value="facil">Fácil (12°)</option>
-                            <option value="normal" selected>Normal (8°)</option>
-                            <option value="extremo">Extremo (4°)</option>
-                        </select>
+                        <label for="tiempoJugador">Meta por Jugador (Seg)</label>
+                        <input type="number" id="tiempoJugador" value="10" min="3" max="60">
                     </div>
                 </div>
 
-                <label>Nombres de Exploradores</label>
-                <div class="nombres-grid" id="nombres-container"></div>
+                <div>
+                    <label for="dificultad">Dificultad del Sensor</label>
+                    <select id="dificultad">
+                        <option value="facil">Fácil (12° de tolerancia)</option>
+                        <option value="normal" selected>Normal (8° de tolerancia)</option>
+                        <option value="extremo">Extremo (4° de tolerancia)</option>
+                    </select>
+                </div>
 
                 <div class="actions-stack">
                     <div class="actions-row">
@@ -382,20 +469,43 @@
             <!-- Columna derecha: Monitor en vivo y Marcador -->
             <div style="display: flex; flex-direction: column; gap: 14px;">
                 <div class="section-box">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <p class="section-title" style="margin: 0;">Tótems en Vivo</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <p class="section-title" style="margin: 0;">Monitor en Vivo</p>
                         <span id="estado-global-badge" class="badge">Esperando</span>
                     </div>
-                    <div id="roster-list" class="roster-list"></div>
+
+                    <div id="device-status-row" class="roster-item">
+                        <strong>Dispositivo del Equipo</strong>
+                        <span id="device-status-badge" class="badge">Libre</span>
+                    </div>
+
+                    <div class="live-stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Reloj Total</div>
+                            <div class="stat-val" id="live-total-time">--:--</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Completados</div>
+                            <div class="stat-val" id="live-completed">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Turno Actual</div>
+                            <div class="stat-val" id="live-player-num">Jugador #1</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Restante Turno</div>
+                            <div class="stat-val" id="live-player-time">10.0s</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="section-box">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <p class="section-title" style="margin: 0;">Marcador de Sesión</p>
+                        <p class="section-title" style="margin: 0;">Ranking de Equipos</p>
                         <button type="button" class="btn-mini" onclick="limpiarMarcador()">Limpiar</button>
                     </div>
                     <div id="scoreboard-list" class="scoreboard-list">
-                        <span style="opacity: 0.6; font-size: 0.8rem;">Sin victorias registradas aún.</span>
+                        <span style="opacity: 0.65; font-size: 0.8rem;">Sin puntajes registrados aún.</span>
                     </div>
                 </div>
             </div>
@@ -403,11 +513,12 @@
     </div>
 
     <!-- Modal QR -->
-    <div id="qr-modal" class="modal-backdrop" onclick="cerrarModalQR(event)">
+    <div id="qr-modal" class="modal-backdrop" onclick="cerrarModalQR()">
         <div class="modal-card" onclick="event.stopPropagation()">
-            <h3 style="font-family: var(--font-header); color: var(--jungle-yellow); margin: 0; letter-spacing: 1px;">ESCANEÁ PARA JUGAR</h3>
+            <h3 style="font-family: var(--font-display); font-weight: 900; color: var(--sap-navy); margin: 0;">ESCANEÁ CON EL TELÉFONO</h3>
+            <p style="font-size: 0.8rem; color: #475569; margin: 6px 0 0;">Este dispositivo único se irá pasando entre los integrantes del equipo.</p>
             <div id="qr-box"></div>
-            <p id="qr-url-text" style="font-size: 0.75rem; word-break: break-all; opacity: 0.8; margin: 0 0 14px;"></p>
+            <p id="qr-url-text" style="font-size: 0.72rem; word-break: break-all; color: #64748b; margin: 0 0 14px;"></p>
             <button type="button" class="btn-primary" onclick="cerrarModalQR()">Cerrar</button>
         </div>
     </div>
@@ -427,48 +538,27 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        const nombresPredefinidos = ["Camilo", "Ivette", "Jota", "Verde"];
+        const EQUIPOS_SAP = {
+            estrellas: { id: 'estrellas', nombre: 'Estrellas Azules', color: '#0047FF', emblem: 'assets/emblems/estrella-azul.png' },
+            tortugas: { id: 'tortugas', nombre: 'Tortugas Naranjas', color: '#F97316', emblem: 'assets/emblems/tortuga-naranja.png' },
+            pelicanos: { id: 'pelicanos', nombre: 'Pelícanos Rojos', color: '#EF233C', emblem: 'assets/emblems/pelicano-rojo.png' },
+            caballitos: { id: 'caballitos', nombre: 'Caballitos Verdes', color: '#16A34A', emblem: 'assets/emblems/caballito-de-mar-verde.png' },
+            cangrejos: { id: 'cangrejos', nombre: 'Cangrejos Amarillos', color: '#EAB308', emblem: 'assets/emblems/cangrejo-amarillo.png' },
+            delfines: { id: 'delfines', nombre: 'Delfines Rosas', color: '#EC4899', emblem: 'assets/emblems/delfin-rosa.png' }
+        };
+
         let qrGenerado = false;
+        let ultimaConfig = { estado: 'esperando', duracionTotalSecs: 120, tiempoJugadorSecs: 10 };
+        let ultimoDispositivo = {};
+        let ultimoTurno = {};
+        let relojAdminInterval = null;
 
-        function clampJugadores(val) {
-            const parsed = parseInt(val, 10);
-            if (isNaN(parsed)) return 1;
-            return Math.min(4, Math.max(1, parsed));
-        }
-
-        function generarInputsNombres() {
-            const inputNum = document.getElementById('numJugadores');
-            if (inputNum.value !== '') {
-                const clamped = clampJugadores(inputNum.value);
-                if (parseInt(inputNum.value, 10) !== clamped) {
-                    inputNum.value = clamped;
-                }
-            }
-            const num = clampJugadores(inputNum.value || 4);
-            const container = document.getElementById('nombres-container');
-            const prevValues = {};
-            for (let i = 1; i <= 4; i++) {
-                const existing = document.getElementById(`nombre-p${i}`);
-                if (existing) prevValues[i] = existing.value;
-            }
-
-            container.innerHTML = '';
-            for (let i = 1; i <= num; i++) {
-                const defaultName = prevValues[i] || nombresPredefinidos[i - 1] || `Explorador ${i}`;
-                container.innerHTML += `
-                    <div>
-                        <label for="nombre-p${i}">Jugador ${i}</label>
-                        <input type="text" id="nombre-p${i}" maxlength="16" value="${defaultName}">
-                    </div>
-                `;
-            }
-        }
-
-        function actualizarVisibilidadTiempo() {
-            const modo = document.getElementById('modo').value;
-            const tiempoInput = document.getElementById('tiempo');
-            tiempoInput.disabled = (modo === 'supervivencia');
-            tiempoInput.style.opacity = (modo === 'supervivencia') ? '0.45' : '1';
+        function actualizarPreviewEquipo() {
+            const key = document.getElementById('equipoSelect').value;
+            const eq = EQUIPOS_SAP[key] || EQUIPOS_SAP.estrellas;
+            document.getElementById('team-emblem-preview').src = eq.emblem;
+            document.getElementById('team-dot-preview').style.background = eq.color;
+            document.getElementById('equipoNombreCustom').placeholder = eq.nombre;
         }
 
         function setStatus(mensaje, tipo = 'info') {
@@ -480,45 +570,65 @@
         function manejarErrorFirebase(err) {
             console.error('Firebase error:', err);
             if (err && (err.code === 'PERMISSION_DENIED' || String(err.message).includes('PERMISSION_DENIED'))) {
-                setStatus('Error de permisos en Firebase (PERMISSION_DENIED). Actualiza las reglas de Realtime Database.', 'error');
+                setStatus('Error de permisos en Firebase (PERMISSION_DENIED).', 'error');
             } else {
                 setStatus('Error de conexión con Firebase. Intenta nuevamente.', 'error');
             }
         }
 
         function leerConfigFormulario() {
-            const numInput = document.getElementById('numJugadores');
-            const numJugadores = clampJugadores(numInput.value);
-            numInput.value = numJugadores;
+            const eqKey = document.getElementById('equipoSelect').value;
+            const eqBase = EQUIPOS_SAP[eqKey] || EQUIPOS_SAP.estrellas;
+            const customName = (document.getElementById('equipoNombreCustom').value || '').trim();
 
-            const tiempoInput = document.getElementById('tiempo');
-            let tiempo = parseInt(tiempoInput.value, 10);
-            if (isNaN(tiempo) || tiempo < 3) {
-                tiempo = 10;
-                tiempoInput.value = tiempo;
+            let duracionTotalSecs = parseInt(document.getElementById('tiempoTotal').value, 10);
+            if (isNaN(duracionTotalSecs) || duracionTotalSecs < 15) {
+                duracionTotalSecs = 120;
+                document.getElementById('tiempoTotal').value = duracionTotalSecs;
             }
 
-            const nombres = {};
-            for (let i = 1; i <= numJugadores; i++) {
-                const val = (document.getElementById(`nombre-p${i}`)?.value || '').trim();
-                nombres[`p${i}`] = val || `Explorador ${i}`;
+            let tiempoJugadorSecs = parseInt(document.getElementById('tiempoJugador').value, 10);
+            if (isNaN(tiempoJugadorSecs) || tiempoJugadorSecs < 3) {
+                tiempoJugadorSecs = 10;
+                document.getElementById('tiempoJugador').value = tiempoJugadorSecs;
             }
 
             return {
-                cantidadJugadores: numJugadores,
-                tiempoLimiteSecs: tiempo,
-                modo: document.getElementById('modo').value,
+                modo: 'relevo',
+                cantidadJugadores: 1,
+                duracionTotalSecs,
+                tiempoLimiteSecs: tiempoJugadorSecs,
+                tiempoJugadorSecs,
                 dificultad: document.getElementById('dificultad').value,
-                nombres
+                equipo: {
+                    id: eqBase.id,
+                    nombre: customName || eqBase.nombre,
+                    color: eqBase.color,
+                    emblem: eqBase.emblem
+                }
             };
         }
 
-        function crearJugadoresIniciales() {
+        function estadoInicialJugadores(mantenerDispositivo = false, dispositivoActual = {}) {
+            const p1 = mantenerDispositivo
+                ? {
+                    ocupado: !!dispositivoActual.ocupado,
+                    listo: !!dispositivoActual.listo,
+                    estaLlenando: false,
+                    eliminado: false,
+                    sensorOk: !!dispositivoActual.sensorOk
+                }
+                : { ocupado: false, listo: false, estaLlenando: false, eliminado: false, sensorOk: false };
+
             return {
-                p1: { estaLlenando: false, ocupado: false, listo: false, eliminado: false },
-                p2: { estaLlenando: false, ocupado: false, listo: false, eliminado: false },
-                p3: { estaLlenando: false, ocupado: false, listo: false, eliminado: false },
-                p4: { estaLlenando: false, ocupado: false, listo: false, eliminado: false }
+                p1,
+                turno: {
+                    fase: 'esperando',
+                    jugadorNumero: 1,
+                    playerRemaining: 10,
+                    turnosCompletados: 0,
+                    updatedAt: Date.now()
+                }
             };
         }
 
@@ -527,52 +637,55 @@
             setStatus('Abriendo sala de espera...');
 
             Promise.all([
-                db.ref('juego/jugadores').set(crearJugadoresIniciales()),
+                db.ref('juego/jugadores').set(estadoInicialJugadores(false)),
                 db.ref('juego/config').set({
                     ...cfg,
                     estado: 'lobby',
                     ganador: null
                 })
             ]).then(() => {
-                setStatus('Sala abierta. Los jugadores ya pueden vincular sus tótems.', 'ok');
+                setStatus('Sala abierta. Vincula el teléfono único del equipo.', 'ok');
             }).catch(manejarErrorFirebase);
         }
 
         function iniciarJuego() {
             const cfg = leerConfigFormulario();
-            setStatus('Iniciando desafío...');
+            setStatus('Iniciando reto de relevos...');
 
-            db.ref('juego/config').once('value').then(snap => {
-                const actual = snap.val();
+            Promise.all([
+                db.ref('juego/config').once('value'),
+                db.ref('juego/jugadores/p1').once('value')
+            ]).then(([cfgSnap, p1Snap]) => {
+                const actual = cfgSnap.val();
                 const yaEnLobby = actual && actual.estado === 'lobby';
+                const p1Actual = p1Snap.val() || {};
 
-                const promesas = [
+                const initJugadores = estadoInicialJugadores(yaEnLobby, p1Actual);
+                initJugadores.turno.playerRemaining = cfg.tiempoJugadorSecs;
+                initJugadores.turno.fase = 'esperando_equilibrio';
+
+                return Promise.all([
+                    db.ref('juego/jugadores').set(initJugadores),
                     db.ref('juego/config').set({
                         ...cfg,
                         estado: 'jugando',
                         ganador: null,
                         iniciadoEn: Date.now()
                     })
-                ];
-
-                if (!yaEnLobby) {
-                    promesas.push(db.ref('juego/jugadores').set(crearJugadoresIniciales()));
-                }
-
-                return Promise.all(promesas);
+                ]);
             }).then(() => {
-                setStatus('¡RETO INICIADO EN PANTALLA!', 'ok');
+                setStatus('¡RETO EN MARCHA! Asegúrate de tener abierta la Pantalla TV.', 'ok');
             }).catch(manejarErrorFirebase);
         }
 
         function reiniciarRonda() {
-            setStatus('Reiniciando sala...');
+            setStatus('Deteniendo y reiniciando sala...');
             Promise.all([
-                db.ref('juego/jugadores').set(crearJugadoresIniciales()),
+                db.ref('juego/jugadores').set(estadoInicialJugadores(false)),
                 db.ref('juego/config/estado').set('esperando'),
                 db.ref('juego/config/ganador').set(null)
             ]).then(() => {
-                setStatus('Ronda detenida y sala reiniciada.', 'ok');
+                setStatus('Sala reiniciada.', 'ok');
             }).catch(manejarErrorFirebase);
         }
 
@@ -580,73 +693,90 @@
             db.ref('juego/marcador').remove().catch(manejarErrorFirebase);
         }
 
-        // Escuchar estado en tiempo real para el monitor del admin
-        let ultimaConfig = { cantidadJugadores: 4, nombres: {}, estado: 'esperando' };
-        let ultimosJugadores = {};
+        function formatearReloj(segs) {
+            const s = Math.max(0, Math.ceil(segs));
+            const min = Math.floor(s / 60);
+            const sec = s % 60;
+            return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+        }
 
-        function renderRoster() {
-            const roster = document.getElementById('roster-list');
+        function renderMonitor() {
             const badgeGlobal = document.getElementById('estado-global-badge');
-            badgeGlobal.innerText = (ultimaConfig.estado || 'esperando').toUpperCase();
+            const estado = (ultimaConfig.estado || 'esperando').toUpperCase();
+            badgeGlobal.innerText = estado;
             badgeGlobal.className = 'badge ' + (ultimaConfig.estado === 'jugando' ? 'llenando' : (ultimaConfig.estado === 'lobby' ? 'conectado' : ''));
 
-            const cantidad = ultimaConfig.cantidadJugadores || 4;
-            roster.innerHTML = '';
+            const row = document.getElementById('device-status-row');
+            const badge = document.getElementById('device-status-badge');
+            if (ultimoDispositivo.estaLlenando) {
+                row.className = 'roster-item llenando';
+                badge.className = 'badge llenando';
+                badge.innerText = 'Equilibrado';
+            } else if (ultimoDispositivo.listo) {
+                row.className = 'roster-item conectado';
+                badge.className = 'badge conectado';
+                badge.innerText = 'Calibrado';
+            } else if (ultimoDispositivo.ocupado) {
+                row.className = 'roster-item conectado';
+                badge.className = 'badge conectado';
+                badge.innerText = 'Conectado';
+            } else {
+                row.className = 'roster-item';
+                badge.className = 'badge';
+                badge.innerText = 'Libre';
+            }
 
-            for (let i = 1; i <= cantidad; i++) {
-                const pid = `p${i}`;
-                const nombre = (ultimaConfig.nombres && ultimaConfig.nombres[pid]) || nombresPredefinidos[i - 1] || `Explorador ${i}`;
-                const j = ultimosJugadores[pid] || {};
+            document.getElementById('live-completed').innerText = ultimoTurno.turnosCompletados ?? 0;
+            document.getElementById('live-player-num').innerText = `Jugador #${ultimoTurno.jugadorNumero || 1}`;
+            const pRem = typeof ultimoTurno.playerRemaining === 'number'
+                ? ultimoTurno.playerRemaining
+                : (ultimaConfig.tiempoJugadorSecs || 10);
+            document.getElementById('live-player-time').innerText = `${Math.max(0, pRem).toFixed(1)}s`;
 
-                let clase = '';
-                let texto = 'Libre';
-                if (j.eliminado) {
-                    clase = 'eliminado';
-                    texto = 'Eliminado';
-                } else if (j.estaLlenando) {
-                    clase = 'llenando';
-                    texto = 'Equilibrado';
-                } else if (j.listo) {
-                    clase = 'conectado';
-                    texto = 'Calibrado';
-                } else if (j.ocupado) {
-                    clase = 'conectado';
-                    texto = 'Conectado';
-                }
-
-                roster.innerHTML += `
-                    <div class="roster-item ${clase}">
-                        <strong>${nombre}</strong>
-                        <span class="badge ${clase}">${texto}</span>
-                    </div>
-                `;
+            if (ultimaConfig.estado === 'jugando' && ultimaConfig.iniciadoEn) {
+                const elapsed = (Date.now() - ultimaConfig.iniciadoEn) / 1000;
+                const remaining = Math.max(0, (ultimaConfig.duracionTotalSecs || 120) - elapsed);
+                document.getElementById('live-total-time').innerText = formatearReloj(remaining);
+            } else {
+                document.getElementById('live-total-time').innerText = formatearReloj(ultimaConfig.duracionTotalSecs || 120);
             }
         }
 
         db.ref('juego/config').on('value', snap => {
             if (snap.exists()) {
                 ultimaConfig = snap.val();
-                renderRoster();
+                renderMonitor();
             }
-        }, err => console.warn('Lectura config:', err));
+        });
 
-        db.ref('juego/jugadores').on('value', snap => {
-            ultimosJugadores = snap.val() || {};
-            renderRoster();
-        }, err => console.warn('Lectura jugadores:', err));
+        db.ref('juego/jugadores/p1').on('value', snap => {
+            ultimoDispositivo = snap.val() || {};
+            renderMonitor();
+        });
+
+        db.ref('juego/jugadores/turno').on('value', snap => {
+            ultimoTurno = snap.val() || {};
+            renderMonitor();
+        });
+
+        setInterval(() => {
+            if (ultimaConfig.estado === 'jugando') {
+                renderMonitor();
+            }
+        }, 250);
 
         db.ref('juego/marcador').on('value', snap => {
             const list = document.getElementById('scoreboard-list');
             const data = snap.val();
             if (!data) {
-                list.innerHTML = '<span style="opacity: 0.6; font-size: 0.8rem;">Sin victorias registradas aún.</span>';
+                list.innerHTML = '<span style="opacity: 0.65; font-size: 0.8rem;">Sin puntajes registrados aún.</span>';
                 return;
             }
             const entries = Object.entries(data).sort((a, b) => b[1] - a[1]);
             list.innerHTML = entries.map(([nombre, pts]) => `
                 <div class="score-row">
                     <span>${nombre}</span>
-                    <strong style="color: var(--jungle-yellow);">${pts} 🏆</strong>
+                    <strong style="color: var(--sap-blue);">${pts} jug. 🏆</strong>
                 </div>
             `).join('');
         });
@@ -663,7 +793,7 @@
                     text: playerUrl,
                     width: 200,
                     height: 200,
-                    colorDark: '#050505',
+                    colorDark: '#003b73',
                     colorLight: '#ffffff'
                 });
                 qrGenerado = true;
@@ -675,8 +805,8 @@
             document.getElementById('qr-modal').style.display = 'none';
         }
 
-        generarInputsNombres();
-        renderRoster();
+        actualizarPreviewEquipo();
+        renderMonitor();
     </script>
 </body>
 </html>
