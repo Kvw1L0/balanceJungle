@@ -9,12 +9,14 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
             --sap-navy: #003b73;
             --sap-blue: #0047ff;
             --sap-cyan: #00b4d8;
             --sap-sky: #48cae4;
+            --sap-lagoon: #0096c7;
             --sap-sand: #f6c87a;
             --sap-sun: #ffd100;
             --sap-emerald: #00bb7f;
@@ -32,26 +34,25 @@
             margin: 0;
             min-height: 100vh;
             color: var(--sap-navy);
-            background-color: #0077b6;
-            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 59, 115, 0.35) 100%), url('assets/tv-bg.png');
+            background-color: #0096c7;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 59, 115, 0.30) 100%), url('assets/ocean-bg.png');
             background-size: cover;
             background-position: center;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 22px 28px;
+            padding: 16px 28px 22px;
             overflow-x: hidden;
             position: relative;
         }
 
-        /* Olas decorativas sutiles */
         .waves-bg {
             position: fixed;
             inset: 0;
             pointer-events: none;
             z-index: 0;
             overflow: hidden;
-            opacity: 0.32;
+            opacity: 0.36;
         }
 
         .waves-bg svg {
@@ -65,126 +66,190 @@
             50% { transform: translate(-3%, -2%) scale(1.04); }
         }
 
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-7px) rotate(2deg); }
+        }
+
         @keyframes popIn {
             0% { opacity: 0; transform: scale(0.92) translateY(10px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
 
+        @keyframes switchFlash {
+            0% { background: #ffd100; }
+            25% { background: #0047ff; }
+            100% { background: radial-gradient(circle at 50% 40%, #00b4d8 0%, #0047ff 55%, #001d3d 100%); }
+        }
+
+        @keyframes slamImpact {
+            0% { opacity: 0; transform: scale(1.35); }
+            60% { opacity: 1; transform: scale(0.96); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.85); opacity: 0.85; }
+            100% { transform: scale(1.65); opacity: 0; }
+        }
+
+        /* Top bar minimalista para pantalla gigante */
         .top-bar {
             position: relative;
-            z-index: 2;
+            z-index: 4;
             width: 100%;
-            max-width: 1120px;
+            max-width: 1220px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            gap: 16px;
         }
 
         .brand-row {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 16px;
         }
 
         .brand-logo {
-            height: 62px;
+            height: 64px;
             width: auto;
-            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.92));
-        }
-
-        .meta-pills {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .pill {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(12px);
-            border: 1px solid #ffffff;
-            color: var(--sap-navy);
-            padding: 7px 15px;
-            border-radius: 999px;
-            font-family: var(--font-display);
-            font-size: 0.78rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            box-shadow: 0 6px 18px rgba(0, 40, 85, 0.14);
-        }
-
-        .btn-sound {
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            color: #ffffff;
-            padding: 8px 16px;
-            border-radius: 999px;
-            cursor: pointer;
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: 0.8rem;
-        }
-
-        .stage {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            max-width: 980px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 16px 0;
-        }
-
-        .glass-card {
-            background: rgba(255, 255, 255, 0.90);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1.5px solid #ffffff;
-            border-radius: 36px;
-            box-shadow: 0 28px 70px -15px rgba(0, 40, 85, 0.34);
-            padding: 34px 36px;
-            width: 100%;
-            text-align: center;
-            animation: popIn 0.35s cubic-bezier(.16, 1, .3, 1);
+            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.95));
         }
 
         .team-banner {
             display: inline-flex;
             align-items: center;
-            gap: 12px;
-            background: #ffffff;
-            border: 2px solid var(--team-color);
-            padding: 8px 20px;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 2.5px solid var(--team-color);
+            padding: 7px 18px;
             border-radius: 999px;
-            margin-bottom: 14px;
-            box-shadow: 0 8px 22px rgba(0, 40, 85, 0.12);
+            box-shadow: 0 8px 22px rgba(0, 40, 85, 0.16);
         }
 
         .team-banner img {
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             object-fit: contain;
         }
 
         .team-banner span {
             font-family: var(--font-display);
             font-weight: 900;
-            font-size: 1rem;
+            font-size: 0.98rem;
             text-transform: uppercase;
             color: var(--team-color);
             letter-spacing: 0.04em;
         }
 
+        .top-hud-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hud-pill {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid #bae6fd;
+            padding: 8px 18px;
+            border-radius: 999px;
+            box-shadow: 0 8px 20px rgba(0, 40, 85, 0.14);
+        }
+
+        .hud-pill-label {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #0369a1;
+        }
+
+        .hud-pill-val {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--sap-navy);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hud-pill-val.urgent { color: var(--sap-red); }
+
+        .btn-sound {
+            background: rgba(15, 23, 42, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.05rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .btn-sound:hover { background: rgba(15, 23, 42, 0.9); }
+
+        .stage {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 1220px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 0;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 2px solid #ffffff;
+            border-radius: 36px;
+            box-shadow: 0 28px 70px -15px rgba(0, 40, 85, 0.35);
+            padding: 28px 34px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            animation: popIn 0.35s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        .kv-deco {
+            position: absolute;
+            pointer-events: none;
+            user-select: none;
+            z-index: 3;
+        }
+
+        .kv-gaviotas {
+            top: -22px;
+            right: 26px;
+            width: 108px;
+            opacity: 0.92;
+            animation: floatGentle 5.5s ease-in-out infinite;
+        }
+
+        .kv-tortuga {
+            bottom: -16px;
+            left: -14px;
+            width: 84px;
+            opacity: 0.95;
+            transform: rotate(-8deg);
+            filter: drop-shadow(0 8px 14px rgba(0, 59, 115, 0.25));
+        }
+
         h1 {
             font-family: var(--font-display);
             font-weight: 900;
-            font-size: clamp(2rem, 4.5vw, 3.3rem);
+            font-size: clamp(2rem, 4.5vw, 3.1rem);
             margin: 8px 0 12px;
             color: var(--sap-navy);
             letter-spacing: -0.025em;
@@ -195,7 +260,7 @@
         #lobby-panel {
             display: none;
             width: 100%;
-            max-width: 780px;
+            max-width: 800px;
         }
 
         .lobby-grid {
@@ -216,8 +281,8 @@
             padding: 14px;
             border-radius: 20px;
             display: inline-block;
-            border: 2px solid #e2e8f0;
-            box-shadow: 0 10px 25px rgba(0, 40, 85, 0.1);
+            border: 2px solid #bae6fd;
+            box-shadow: 0 10px 25px rgba(0, 119, 182, 0.16);
         }
 
         .device-pill {
@@ -237,58 +302,81 @@
         .device-pill.ready { background: #d1fae5; color: #047857; }
         .device-pill.connected { background: #fef3c7; color: #b45309; }
 
-        /* JUEGO EN VIVO */
+        /* JUEGO EN VIVO — PANTALLA GIGANTE */
         #juego-panel {
             display: none;
             width: 100%;
-            max-width: 920px;
+            padding: 20px 26px;
+            background: linear-gradient(180deg, rgba(224, 247, 250, 0.94) 0%, rgba(240, 253, 254, 0.94) 55%, rgba(255, 244, 214, 0.94) 100%);
+            border: 3px solid #ffffff;
         }
 
-        .hud-row {
+        .arena-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 14px;
-            margin-bottom: 22px;
-        }
-
-        @media (max-width: 640px) {
-            .hud-row { grid-template-columns: 1fr; }
-        }
-
-        .hud-box {
-            background: #f8fafc;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 22px;
-            padding: 14px 18px;
-        }
-
-        .hud-label {
-            font-family: var(--font-display);
-            font-size: 0.72rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: #62748e;
-        }
-
-        .hud-value {
-            font-family: var(--font-display);
-            font-size: 2.2rem;
-            font-weight: 900;
-            color: var(--sap-navy);
-            margin-top: 2px;
-        }
-
-        .hud-value.urgent { color: var(--sap-red); }
-
-        .turn-stage {
-            background: #ffffff;
-            border: 3px solid var(--team-color);
-            border-radius: 30px;
-            padding: 28px 24px;
+            grid-template-columns: 1fr 1.25fr auto;
+            gap: 24px;
+            align-items: center;
             position: relative;
-            overflow: hidden;
-            box-shadow: 0 18px 40px rgba(0, 40, 85, 0.12);
+            z-index: 2;
+        }
+
+        @media (max-width: 960px) {
+            .arena-grid { grid-template-columns: 1fr; justify-items: center; }
+        }
+
+        /* Anillo de progreso grueso alrededor del tiempo */
+        .ring-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ring-wrapper {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-ring {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+            filter: drop-shadow(0 12px 26px rgba(0, 150, 199, 0.25));
+        }
+
+        .ring-track {
+            fill: rgba(255, 255, 255, 0.72);
+            stroke: rgba(0, 180, 216, 0.18);
+            stroke-width: 22;
+        }
+
+        .ring-arc {
+            fill: none;
+            stroke: url(#turqGrad);
+            stroke-width: 22;
+            stroke-linecap: round;
+            stroke-dasharray: 703.72;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.08s linear, filter 0.2s ease;
+        }
+
+        .ring-arc.paused {
+            stroke: url(#amberGrad);
+            filter: drop-shadow(0 0 12px rgba(249, 156, 0, 0.45));
+        }
+
+        .ring-center {
+            position: absolute;
+            inset: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
         }
 
         .player-tag {
@@ -297,106 +385,250 @@
             color: var(--sap-navy);
             font-family: var(--font-display);
             font-weight: 900;
-            font-size: 0.95rem;
-            padding: 6px 20px;
+            font-size: 0.9rem;
+            padding: 5px 16px;
             border-radius: 999px;
             text-transform: uppercase;
             letter-spacing: 0.08em;
+            box-shadow: 0 5px 12px rgba(255, 209, 0, 0.38);
         }
 
         .countdown-big {
             font-family: var(--font-display);
             font-weight: 900;
-            font-size: clamp(4.2rem, 11vw, 7rem);
+            font-size: 4.5rem;
             line-height: 1;
-            margin: 14px 0 10px;
-            color: var(--sap-navy);
+            margin: 10px 0 6px;
+            color: var(--sap-lagoon);
             font-variant-numeric: tabular-nums;
-            transition: color 0.2s;
+            text-shadow: 0 3px 0 #ffffff;
+            transition: color 0.2s ease, transform 0.2s ease;
         }
 
-        .countdown-big.balanced { color: var(--sap-emerald); }
+        .countdown-big.balanced { color: #00a8c6; transform: scale(1.04); }
         .countdown-big.unbalanced { color: var(--sap-amber); }
-
-        .balance-bar-wrap {
-            width: 100%;
-            max-width: 640px;
-            height: 36px;
-            background: #e2e8f0;
-            border-radius: 999px;
-            margin: 16px auto;
-            overflow: hidden;
-            border: 2px solid #cbd5e1;
-        }
-
-        .balance-bar-fill {
-            height: 100%;
-            width: 100%;
-            background: linear-gradient(90deg, var(--sap-blue) 0%, var(--sap-cyan) 100%);
-            transition: width 0.08s linear, background 0.2s;
-            border-radius: 999px;
-        }
-
-        .balance-bar-fill.active {
-            background: linear-gradient(90deg, #009767 0%, #00bb7f 100%);
-        }
 
         .turn-status-text {
             font-family: var(--font-display);
             font-weight: 800;
-            font-size: 1.2rem;
+            font-size: 0.88rem;
             text-transform: uppercase;
-            letter-spacing: 0.03em;
-            margin: 6px 0 0;
+            letter-spacing: 0.04em;
+            margin: 0;
+            max-width: 190px;
+            line-height: 1.25;
         }
 
-        /* OVERLAY CAMBIO DE JUGADOR (2 SEGUNDOS) */
+        /* Escenario Surfista 3D */
+        .surfer-stage-box {
+            width: 100%;
+            height: 360px;
+            border-radius: 28px;
+            background: radial-gradient(circle at 50% 25%, #e0f7fa 0%, #90e0ef 55%, #0096c7 100%);
+            border: 3px solid #ffffff;
+            box-shadow: inset 0 0 32px rgba(0, 59, 115, 0.22), 0 16px 36px rgba(0, 119, 182, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #surfer-3d-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .surfer-badge {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(8px);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--sap-navy);
+            white-space: nowrap;
+        }
+
+        /* Burbuja de nivel compacta */
+        .bubble-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .level-label {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #0369a1;
+            margin-bottom: 10px;
+        }
+
+        .lagoon-level {
+            width: 158px;
+            height: 158px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #90e0ef 0%, #00b4d8 52%, #0077b6 100%);
+            border: 7px solid #ffffff;
+            box-shadow: 0 14px 28px rgba(0, 119, 182, 0.28), inset 0 0 20px rgba(0, 59, 115, 0.35);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .lagoon-level.lvl-ok { box-shadow: 0 0 28px rgba(0, 187, 127, 0.55), inset 0 0 18px rgba(0, 187, 127, 0.25); }
+        .lagoon-level.lvl-warn { border-color: var(--sap-sun); box-shadow: 0 0 26px rgba(249, 156, 0, 0.55); }
+        .lagoon-level.lvl-danger { border-color: #fda4af; box-shadow: 0 0 28px rgba(239, 35, 60, 0.65); }
+
+        .lagoon-safe-zone {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2.5px dashed rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.14);
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .lagoon-crosshair-h, .lagoon-crosshair-v {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.28);
+            pointer-events: none;
+        }
+        .lagoon-crosshair-h { width: 100%; height: 1.5px; }
+        .lagoon-crosshair-v { height: 100%; width: 1.5px; }
+
+        .lagoon-bubble {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff7ae 0%, var(--sap-sun) 65%, #f59e0b 100%);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 5px 12px rgba(0, 40, 85, 0.35);
+            transition: transform 0.1s linear, background 0.2s;
+            z-index: 2;
+        }
+
+        .lagoon-bubble.ok { background: radial-gradient(circle at 30% 30%, #a7f3d0 0%, var(--sap-emerald) 70%, #059669 100%); }
+        .lagoon-bubble.warn { background: radial-gradient(circle at 30% 30%, #fef08a 0%, var(--sap-amber) 70%, #d97706 100%); }
+        .lagoon-bubble.danger { background: radial-gradient(circle at 30% 30%, #fecdd3 0%, var(--sap-red) 70%, #be123c 100%); }
+
+        /* PROPUESTA 1.A: FLASH DE PANTALLA COMPLETA DISRUPTIVO */
         .switch-overlay {
             display: none;
-            position: absolute;
+            position: fixed;
             inset: 0;
-            background: linear-gradient(135deg, #0047ff 0%, #003b73 100%);
+            z-index: 90;
             color: #ffffff;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 24px;
-            z-index: 10;
-            animation: popIn 0.25s ease;
+            padding: 32px;
+            text-align: center;
+            animation: switchFlash 0.55s ease forwards;
+        }
+
+        .switch-pulse-ring {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 10px solid rgba(255, 209, 0, 0.75);
+            animation: pulseRing 0.9s ease-out infinite;
+            pointer-events: none;
+        }
+
+        .switch-overlay-content {
+            position: relative;
+            z-index: 2;
+            animation: slamImpact 0.38s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        .switch-kicker {
+            display: inline-block;
+            background: var(--sap-sun);
+            color: var(--sap-navy);
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 1.15rem;
+            padding: 8px 24px;
+            border-radius: 999px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
         }
 
         .switch-overlay h2 {
             font-family: var(--font-display);
             font-weight: 900;
-            font-size: clamp(2rem, 5vw, 3.2rem);
-            color: var(--sap-sun);
-            margin: 0 0 8px;
+            font-size: clamp(3.2rem, 8.5vw, 6.8rem);
+            color: #ffffff;
+            margin: 0 0 12px;
+            line-height: 0.98;
             text-transform: uppercase;
+            -webkit-text-stroke: 4px #003b73;
+            paint-order: stroke fill;
+            text-shadow: 0 12px 35px rgba(0, 24, 58, 0.55);
         }
 
         .switch-overlay p {
-            font-size: 1.15rem;
-            font-weight: 600;
-            margin: 0;
+            font-family: var(--font-display);
+            font-size: clamp(1.3rem, 3vw, 2.1rem);
+            font-weight: 800;
+            color: #e0f7fa;
+            margin: 0 0 18px;
         }
 
-        /* SCOREBOARD */
+        .switch-countdown {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 4.2rem;
+            color: var(--sap-sun);
+            line-height: 1;
+            text-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* SCOREBOARD (oculto durante el juego) */
         #scoreboard-tv {
-            margin-top: 20px;
-            background: rgba(255, 255, 255, 0.88);
+            margin-top: 18px;
+            background: rgba(255, 255, 255, 0.90);
             backdrop-filter: blur(14px);
             border: 1.5px solid #ffffff;
             border-radius: 22px;
             padding: 14px 24px;
-            max-width: 720px;
+            max-width: 780px;
             width: 100%;
             display: none;
+            box-shadow: 0 14px 32px rgba(0, 40, 85, 0.16);
+        }
+
+        .pill-score {
+            background: #f0f9ff;
+            border: 1.5px solid #bae6fd;
+            color: var(--sap-navy);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
         }
 
         .score-items {
             display: flex;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
             margin-top: 8px;
         }
@@ -406,7 +638,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: radial-gradient(circle at 50% 35%, rgba(0, 180, 216, 0.35) 0%, rgba(0, 59, 115, 0.94) 65%, #061830 100%);
+            background: radial-gradient(circle at 50% 35%, rgba(0, 180, 216, 0.45) 0%, rgba(0, 59, 115, 0.94) 65%, #061830 100%);
             backdrop-filter: blur(10px);
             flex-direction: column;
             justify-content: center;
@@ -433,38 +665,49 @@
 
     <div class="waves-bg">
         <svg viewBox="0 0 1200 700" preserveAspectRatio="none">
-            <path d="M0,180 C320,90 620,280 1200,150 L1200,700 L0,700 Z" fill="#90E0EF" opacity="0.25"/>
-            <path d="M0,320 C400,220 750,420 1200,290 L1200,700 L0,700 Z" fill="#48CAE4" opacity="0.25"/>
-            <path d="M0,480 C360,390 820,560 1200,450 L1200,700 L0,700 Z" fill="#00B4D8" opacity="0.25"/>
+            <path d="M0,180 C320,90 620,280 1200,150 L1200,700 L0,700 Z" fill="#90E0EF" opacity="0.28"/>
+            <path d="M0,320 C400,220 750,420 1200,290 L1200,700 L0,700 Z" fill="#48CAE4" opacity="0.28"/>
+            <path d="M0,480 C360,390 820,560 1200,450 L1200,700 L0,700 Z" fill="#00B4D8" opacity="0.28"/>
         </svg>
     </div>
 
     <div class="top-bar">
         <div class="brand-row">
             <img class="brand-logo" src="assets/logo.png" alt="SAP Summer">
-            <div class="meta-pills">
-                <span class="pill" id="pill-modo">RELEVO · 10S C/U</span>
-                <span class="pill" id="pill-dificultad">DIFICULTAD: NORMAL</span>
+            <div class="team-banner" id="top-team-banner" style="display: none;">
+                <img id="top-team-emblem" src="assets/emblems/estrella-azul.png" alt="Equipo">
+                <span id="top-team-name">Estrellas Azules</span>
             </div>
         </div>
-        <button class="btn-sound" id="btn-sound" onclick="toggleAudio()">🔊 Sonido: ON</button>
+
+        <div class="top-hud-group">
+            <div class="hud-pill" id="hud-pill-time">
+                <span class="hud-pill-label">Tiempo</span>
+                <span class="hud-pill-val" id="tv-total-time">02:00</span>
+            </div>
+            <div class="hud-pill" id="hud-pill-score">
+                <span class="hud-pill-label">Completados</span>
+                <span class="hud-pill-val" id="tv-completed">0 🏆</span>
+            </div>
+            <button class="btn-sound" id="btn-sound" onclick="toggleAudio()" title="Sonido">🔊</button>
+        </div>
     </div>
 
     <main class="stage">
         <!-- ESPERANDO -->
-        <div id="esperando-panel" class="glass-card" style="max-width: 680px;">
+        <div id="esperando-panel" class="glass-card" style="max-width: 700px;">
+            <img class="kv-deco kv-gaviotas" src="assets/gaviotas.png" alt="">
+            <img class="kv-deco kv-tortuga" src="assets/tortuga.png" alt="">
             <h1>RETO DE EQUILIBRIO</h1>
-            <p style="font-size: 1.05rem; color: #334155; font-weight: 600; margin: 0;">
+            <p style="font-size: 1.08rem; color: #334155; font-weight: 600; margin: 0;">
                 Esperando que el anfitrión prepare el siguiente equipo en la isla...
             </p>
         </div>
 
         <!-- LOBBY -->
         <div id="lobby-panel" class="glass-card">
-            <div class="team-banner" id="lobby-team-banner">
-                <img id="lobby-team-emblem" src="assets/emblems/estrella-azul.png" alt="Equipo">
-                <span id="lobby-team-name">Estrellas Azules</span>
-            </div>
+            <img class="kv-deco kv-gaviotas" src="assets/gaviotas.png" alt="">
+            <img class="kv-deco kv-tortuga" src="assets/tortuga.png" alt="">
             <h1>ESCANEÁ EL TELÉFONO DEL EQUIPO</h1>
             <div class="lobby-grid">
                 <div style="text-align: center;">
@@ -472,51 +715,66 @@
                     <div id="qr-url-label" style="font-size: 0.72rem; color: #64748b; margin-top: 4px;"></div>
                 </div>
                 <div>
-                    <p style="font-size: 1rem; font-weight: 600; color: #1e293b; margin: 0 0 8px;">
-                        Un solo dispositivo para todo el equipo. Cada integrante debe sumar <strong>10 segundos en equilibrio</strong> y pasar el teléfono al siguiente.
+                    <p style="font-size: 1.02rem; font-weight: 600; color: #1e293b; margin: 0 0 8px;">
+                        Un solo dispositivo para todo el equipo. Cada integrante suma <strong>10 segundos en equilibrio</strong> y pasa el teléfono al siguiente.
                     </p>
                     <div id="lobby-device-pill" class="device-pill">⏳ Esperando conexión del teléfono...</div>
                 </div>
             </div>
         </div>
 
-        <!-- JUGANDO -->
+        <!-- JUGANDO (PANTALLA GIGANTE LIMPIA) -->
         <div id="juego-panel" class="glass-card">
-            <div class="team-banner" id="play-team-banner">
-                <img id="play-team-emblem" src="assets/emblems/estrella-azul.png" alt="Equipo">
-                <span id="play-team-name">Estrellas Azules</span>
-            </div>
+            <img class="kv-deco kv-gaviotas" src="assets/gaviotas.png" alt="">
+            <img class="kv-deco kv-tortuga" src="assets/tortuga.png" alt="">
 
-            <div class="hud-row">
-                <div class="hud-box">
-                    <div class="hud-label">Tiempo Total</div>
-                    <div class="hud-value" id="tv-total-time">02:00</div>
+            <div class="arena-grid">
+                <!-- Columna 1: Anillo de progreso + Tiempo del jugador -->
+                <div class="ring-column">
+                    <div class="ring-wrapper">
+                        <svg class="progress-ring" viewBox="0 0 260 260">
+                            <defs>
+                                <linearGradient id="turqGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#48cae4"/>
+                                    <stop offset="55%" stop-color="#00b4d8"/>
+                                    <stop offset="100%" stop-color="#0077b6"/>
+                                </linearGradient>
+                                <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffd100"/>
+                                    <stop offset="100%" stop-color="#f99c00"/>
+                                </linearGradient>
+                            </defs>
+                            <circle class="ring-track" cx="130" cy="130" r="112"></circle>
+                            <circle class="ring-arc" id="ring-arc" cx="130" cy="130" r="112"></circle>
+                        </svg>
+                        <div class="ring-center">
+                            <span class="player-tag" id="tv-player-tag">JUGADOR #1</span>
+                            <div class="countdown-big" id="tv-player-countdown">10.0s</div>
+                            <p class="turn-status-text" id="tv-turn-status">TOMA EL EQUILIBRIO</p>
+                        </div>
+                    </div>
                 </div>
-                <div class="hud-box">
-                    <div class="hud-label">Turno Actual</div>
-                    <div class="hud-value" id="tv-player-num">#1</div>
-                </div>
-                <div class="hud-box">
-                    <div class="hud-label">Completados</div>
-                    <div class="hud-value" id="tv-completed">0 🏆</div>
-                </div>
-            </div>
 
-            <div class="turn-stage" id="turn-stage">
-                <span class="player-tag" id="tv-player-tag">JUGADOR #1</span>
-                <div class="countdown-big" id="tv-player-countdown">10.0s</div>
-                <div class="balance-bar-wrap">
-                    <div class="balance-bar-fill" id="tv-balance-bar"></div>
+                <!-- Columna 2: Surfista 3D Poligonal en vivo -->
+                <div class="surfer-stage-box" id="surfer-3d-box">
+                    <canvas id="surfer-3d-canvas"></canvas>
+                    <div class="surfer-badge">Surfista en Vivo</div>
                 </div>
-                <p class="turn-status-text" id="tv-turn-status">TOMA EL EQUILIBRIO PARA COMENZAR</p>
 
-                <div class="switch-overlay" id="switch-overlay">
-                    <h2>¡CAMBIO DE JUGADOR!</h2>
-                    <p id="switch-overlay-msg">¡Excelente! Pasa el teléfono al Jugador #2</p>
+                <!-- Columna 3: Burbuja de Nivel en vivo -->
+                <div class="bubble-column">
+                    <div class="level-label">Nivel</div>
+                    <div class="lagoon-level" id="tv-lagoon-level">
+                        <div class="lagoon-crosshair-h"></div>
+                        <div class="lagoon-crosshair-v"></div>
+                        <div class="lagoon-safe-zone"></div>
+                        <div class="lagoon-bubble" id="tv-lagoon-bubble"></div>
+                    </div>
                 </div>
             </div>
         </div>
 
+        <!-- SCOREBOARD (visible en espera/lobby/final, oculto mientras juegan) -->
         <div id="scoreboard-tv">
             <div style="font-family: var(--font-display); font-weight: 900; color: var(--sap-navy); letter-spacing: 0.06em; font-size: 0.95rem;">
                 RANKING DE EQUIPOS · SAP SUMMER
@@ -524,6 +782,17 @@
             <div class="score-items" id="score-items"></div>
         </div>
     </main>
+
+    <!-- PROPUESTA 1.A: FLASH DE PANTALLA COMPLETA DISRUPTIVO -->
+    <div class="switch-overlay" id="switch-overlay">
+        <div class="switch-pulse-ring"></div>
+        <div class="switch-overlay-content">
+            <span class="switch-kicker">¡TIEMPO COMPLETADO!</span>
+            <h2>¡CAMBIO DE JUGADOR!</h2>
+            <p id="switch-overlay-msg">Pasa el teléfono al Jugador #2</p>
+            <div class="switch-countdown" id="switch-countdown">2</div>
+        </div>
+    </div>
 
     <div id="ganador-overlay" onclick="resetUI()">
         <img id="win-team-emblem" src="assets/emblems/estrella-azul.png" alt="Equipo" style="width: 96px; height: 96px; object-fit: contain; margin-bottom: 10px;">
@@ -548,6 +817,8 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 112; // 703.72
+
         let configJuego = {
             estado: 'esperando',
             duracionTotalSecs: 120,
@@ -556,16 +827,16 @@
             equipo: { id: 'estrellas', nombre: 'Estrellas Azules', color: '#0047FF', emblem: 'assets/emblems/estrella-azul.png' }
         };
         let p1Data = {};
+        let scoreboardCache = null;
         let animationFrameId = null;
         let ultimoFrameMs = 0;
         let rondaActivaId = null;
         let rondaFinalizada = false;
 
-        // Estado autoritativo del turno en display.html
         let jugadorNumero = 1;
         let turnosCompletados = 0;
         let playerRemaining = 10;
-        let faseTurno = 'esperando_equilibrio'; // 'esperando_equilibrio' | 'equilibrando' | 'cambio_jugador'
+        let faseTurno = 'esperando_equilibrio';
         let cambioFinMs = 0;
         let ultimoSyncFirebaseMs = 0;
         let ultimaFaseSync = '';
@@ -574,6 +845,207 @@
         let audioCtx = null;
         let qrInicializado = false;
 
+        /* ==================== SURFISTA 3D POLIGONAL (THREE.JS) ==================== */
+        let threeReady = false;
+        let threeRenderer, threeScene, threeCamera;
+        let surferBoardGroup, surferTorso, surferLeftArm, surferRightArm, waveGeo;
+        let teamSuitMat, teamStripeMat;
+        let targetTiltX = 0, targetTiltY = 0;
+        let smoothTiltX = 0, smoothTiltY = 0;
+        let trickEndMs = 0;
+
+        function initSurfer3D() {
+            if (threeReady || typeof THREE === 'undefined') return;
+            const box = document.getElementById('surfer-3d-box');
+            const canvas = document.getElementById('surfer-3d-canvas');
+            if (!box || !canvas) return;
+
+            try {
+                threeRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+                threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                threeScene = new THREE.Scene();
+
+                const w = box.clientWidth || 420;
+                const h = box.clientHeight || 360;
+                threeCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+                threeCamera.position.set(0, 2.35, 5.4);
+                threeCamera.lookAt(0, 0.75, 0);
+                threeRenderer.setSize(w, h, false);
+
+                // Luces
+                const hemi = new THREE.HemisphereLight(0xffffff, 0x0077b6, 1.05);
+                threeScene.add(hemi);
+                const dir = new THREE.DirectionalLight(0xfffbeb, 0.95);
+                dir.position.set(3, 6, 4);
+                threeScene.add(dir);
+
+                // Mar turquesa poligonal
+                waveGeo = new THREE.PlaneGeometry(14, 10, 18, 14);
+                waveGeo.rotateX(-Math.PI / 2);
+                const waveMat = new THREE.MeshStandardMaterial({
+                    color: 0x00b4d8,
+                    roughness: 0.35,
+                    metalness: 0.08,
+                    flatShading: true
+                });
+                const waveMesh = new THREE.Mesh(waveGeo, waveMat);
+                waveMesh.position.y = -0.15;
+                threeScene.add(waveMesh);
+
+                // Grupo Tabla + Surfista
+                surferBoardGroup = new THREE.Group();
+                threeScene.add(surferBoardGroup);
+
+                const teamHex = (configJuego.equipo && configJuego.equipo.color) || '#0047FF';
+                teamSuitMat = new THREE.MeshStandardMaterial({ color: teamHex, flatShading: true, roughness: 0.5 });
+                teamStripeMat = new THREE.MeshStandardMaterial({ color: teamHex, flatShading: true, roughness: 0.35 });
+                const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: 0.3 });
+                const sunMat = new THREE.MeshStandardMaterial({ color: 0xffd100, flatShading: true, roughness: 0.35 });
+                const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4b982, flatShading: true, roughness: 0.65 });
+                const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, flatShading: true, roughness: 0.4 });
+
+                // Tabla de surf poligonal
+                const boardGeo = new THREE.BoxGeometry(1.15, 0.11, 2.75);
+                const boardMesh = new THREE.Mesh(boardGeo, whiteMat);
+                boardMesh.position.y = 0.08;
+                surferBoardGroup.add(boardMesh);
+
+                const noseGeo = new THREE.ConeGeometry(0.57, 0.65, 4);
+                noseGeo.rotateY(Math.PI / 4);
+                noseGeo.rotateX(Math.PI / 2);
+                noseGeo.scale(1, 0.14, 1);
+                const noseMesh = new THREE.Mesh(noseGeo, sunMat);
+                noseMesh.position.set(0, 0.08, 1.65);
+                surferBoardGroup.add(noseMesh);
+
+                const stripeGeo = new THREE.BoxGeometry(0.32, 0.12, 2.7);
+                const stripeMesh = new THREE.Mesh(stripeGeo, teamStripeMat);
+                stripeMesh.position.y = 0.085;
+                surferBoardGroup.add(stripeMesh);
+
+                // Piernas flexionadas
+                const legGeo = new THREE.CylinderGeometry(0.11, 0.1, 0.72, 6);
+                const leftLeg = new THREE.Mesh(legGeo, darkMat);
+                leftLeg.position.set(-0.22, 0.48, 0.25);
+                leftLeg.rotation.z = 0.14;
+                leftLeg.rotation.x = -0.15;
+                surferBoardGroup.add(leftLeg);
+
+                const rightLeg = new THREE.Mesh(legGeo, darkMat);
+                rightLeg.position.set(0.22, 0.48, -0.25);
+                rightLeg.rotation.z = -0.14;
+                rightLeg.rotation.x = 0.15;
+                surferBoardGroup.add(rightLeg);
+
+                // Torso (cambia color según equipo)
+                surferTorso = new THREE.Group();
+                surferTorso.position.set(0, 0.85, 0);
+                surferBoardGroup.add(surferTorso);
+
+                const chestGeo = new THREE.CylinderGeometry(0.30, 0.23, 0.78, 7);
+                const chestMesh = new THREE.Mesh(chestGeo, teamSuitMat);
+                chestMesh.position.y = 0.36;
+                surferTorso.add(chestMesh);
+
+                // Cabeza + gafas
+                const headGeo = new THREE.IcosahedronGeometry(0.25, 0);
+                const headMesh = new THREE.Mesh(headGeo, skinMat);
+                headMesh.position.y = 0.96;
+                surferTorso.add(headMesh);
+
+                const shadesGeo = new THREE.BoxGeometry(0.36, 0.1, 0.12);
+                const shadesMesh = new THREE.Mesh(shadesGeo, darkMat);
+                shadesMesh.position.set(0, 0.98, 0.2);
+                surferTorso.add(shadesMesh);
+
+                // Brazos articulados para equilibrio
+                const armGeo = new THREE.BoxGeometry(0.68, 0.14, 0.14);
+                surferLeftArm = new THREE.Group();
+                surferLeftArm.position.set(-0.30, 0.66, 0);
+                const lArmMesh = new THREE.Mesh(armGeo, skinMat);
+                lArmMesh.position.x = -0.32;
+                surferLeftArm.add(lArmMesh);
+                surferTorso.add(surferLeftArm);
+
+                surferRightArm = new THREE.Group();
+                surferRightArm.position.set(0.30, 0.66, 0);
+                const rArmMesh = new THREE.Mesh(armGeo, skinMat);
+                rArmMesh.position.x = 0.32;
+                surferRightArm.add(rArmMesh);
+                surferTorso.add(surferRightArm);
+
+                window.addEventListener('resize', resizeSurfer3D);
+                threeReady = true;
+            } catch (e) {
+                console.warn('WebGL 3D fallback:', e);
+            }
+        }
+
+        function resizeSurfer3D() {
+            if (!threeReady || !threeRenderer || !threeCamera) return;
+            const box = document.getElementById('surfer-3d-box');
+            if (!box || box.clientWidth === 0) return;
+            const w = box.clientWidth;
+            const h = box.clientHeight;
+            threeCamera.aspect = w / h;
+            threeCamera.updateProjectionMatrix();
+            threeRenderer.setSize(w, h, false);
+        }
+
+        function updateSurferTeamColor(hex) {
+            if (!threeReady) return;
+            if (teamSuitMat) teamSuitMat.color.set(hex);
+            if (teamStripeMat) teamStripeMat.color.set(hex);
+        }
+
+        function triggerSurferTrick() {
+            trickEndMs = Date.now() + 1100;
+        }
+
+        function renderSurfer3D(nowMs) {
+            if (!threeReady) return;
+            const t = nowMs * 0.0025;
+
+            // Animar olas del mar
+            const pos = waveGeo.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                const vx = pos.getX(i);
+                const vz = pos.getZ(i);
+                const vy = Math.sin(vx * 0.7 + t) * 0.13 + Math.cos(vz * 0.8 + t * 1.2) * 0.1;
+                pos.setY(i, vy);
+            }
+            pos.needsUpdate = true;
+            waveGeo.computeVertexNormals();
+
+            // Suavizar inclinación desde el teléfono
+            smoothTiltX += (targetTiltX - smoothTiltX) * 0.16;
+            smoothTiltY += (targetTiltY - smoothTiltY) * 0.16;
+
+            const desequilibrado = !p1Data.estaLlenando && configJuego.estado === 'jugando';
+            const wobble = desequilibrado ? Math.sin(nowMs * 0.02) * 0.06 : 0;
+
+            surferBoardGroup.rotation.z = -smoothTiltX * 0.45 + wobble;
+            surferBoardGroup.rotation.x = smoothTiltY * 0.35;
+            surferBoardGroup.position.y = Math.sin(t * 1.4) * 0.08;
+
+            // Truco 360° al cambiar jugador
+            if (nowMs < trickEndMs) {
+                const p = 1 - (trickEndMs - nowMs) / 1100;
+                surferBoardGroup.rotation.y = p * Math.PI * 2;
+                surferBoardGroup.position.y += Math.sin(p * Math.PI) * 0.85;
+            } else {
+                surferBoardGroup.rotation.y = Math.sin(t * 0.7) * 0.08;
+            }
+
+            // Brazos y torso contrabalanceando
+            surferTorso.rotation.z = smoothTiltX * 0.25 - wobble * 0.8;
+            surferLeftArm.rotation.z = 0.25 + smoothTiltX * 0.55;
+            surferRightArm.rotation.z = -0.25 + smoothTiltX * 0.55;
+
+            threeRenderer.render(threeScene, threeCamera);
+        }
+
+        /* ==================== AUDIO & QR ==================== */
         function getAudioCtx() {
             if (!audioCtx) {
                 const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -584,7 +1056,7 @@
 
         function toggleAudio() {
             sonidoActivo = !sonidoActivo;
-            document.getElementById('btn-sound').innerText = sonidoActivo ? '🔊 Sonido: ON' : '🔇 Sonido: OFF';
+            document.getElementById('btn-sound').innerText = sonidoActivo ? '🔊' : '🔇';
         }
 
         function reproducirTono(freq, duracion, tipo = 'sine') {
@@ -596,7 +1068,7 @@
             const gain = ctx.createGain();
             osc.type = tipo;
             osc.frequency.setValueAtTime(freq, ctx.currentTime);
-            gain.gain.setValueAtTime(0.12, ctx.currentTime);
+            gain.gain.setValueAtTime(0.14, ctx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duracion);
             osc.connect(gain);
             gain.connect(ctx.destination);
@@ -611,8 +1083,9 @@
         }
 
         function sonarCambioJugador() {
-            reproducirTono(659.25, 0.12, 'triangle');
-            setTimeout(() => reproducirTono(880, 0.22, 'triangle'), 110);
+            reproducirTono(587.33, 0.11, 'triangle');
+            setTimeout(() => reproducirTono(783.99, 0.12, 'triangle'), 95);
+            setTimeout(() => reproducirTono(1046.5, 0.28, 'triangle'), 190);
         }
 
         function sonarVictoria() {
@@ -638,22 +1111,38 @@
         }
 
         function aplicarTemaEquipo() {
-            const eq = configJuego.equipo || { nombre: 'Equipo SAP Summer', color: '#0047FF', emblem: 'assets/emblems/estrella-azul.png' };
-            document.documentElement.style.setProperty('--team-color', eq.color || '#0047FF');
-            ['lobby', 'play'].forEach(prefix => {
-                const img = document.getElementById(`${prefix}-team-emblem`);
-                const name = document.getElementById(`${prefix}-team-name`);
-                if (img) img.src = eq.emblem;
-                if (name) name.innerText = eq.nombre;
-            });
+            const eq = configJuego.equipo || { nombre: 'Estrellas Azules', color: '#0047FF', emblem: 'assets/emblems/estrella-azul.png' };
+            const color = eq.color || '#0047FF';
+            document.documentElement.style.setProperty('--team-color', color);
+
+            const banner = document.getElementById('top-team-banner');
+            if (configJuego.estado === 'lobby' || configJuego.estado === 'jugando') {
+                banner.style.display = 'inline-flex';
+                document.getElementById('top-team-emblem').src = eq.emblem;
+                document.getElementById('top-team-name').innerText = eq.nombre;
+            } else {
+                banner.style.display = 'none';
+            }
+
+            updateSurferTeamColor(color);
         }
 
-        function actualizarPills() {
-            const tJug = configJuego.tiempoJugadorSecs || configJuego.tiempoLimiteSecs || 10;
-            const tTot = configJuego.duracionTotalSecs || 120;
-            document.getElementById('pill-modo').innerText = `RELEVO · ${tJug}S C/U · TOTAL ${tTot}S`;
-            document.getElementById('pill-dificultad').innerText = `DIFICULTAD: ${(configJuego.dificultad || 'normal').toUpperCase()}`;
-            aplicarTemaEquipo();
+        function renderScoreboardVisibility() {
+            const tvBoard = document.getElementById('scoreboard-tv');
+            const itemsNode = document.getElementById('score-items');
+            if (configJuego.estado === 'jugando' || !scoreboardCache) {
+                tvBoard.style.display = 'none';
+                return;
+            }
+            const entries = Object.entries(scoreboardCache).sort((a, b) => b[1] - a[1]);
+            if (entries.length === 0) {
+                tvBoard.style.display = 'none';
+                return;
+            }
+            tvBoard.style.display = 'block';
+            itemsNode.innerHTML = entries.map(([nombre, pts]) => `
+                <span class="pill-score">${nombre}: ${pts} jug. 🏆</span>
+            `).join('');
         }
 
         function actualizarLobbyDevicePill() {
@@ -670,6 +1159,22 @@
             }
         }
 
+        function actualizarBurbujaTV() {
+            const levelEl = document.getElementById('tv-lagoon-level');
+            const bubbleEl = document.getElementById('tv-lagoon-bubble');
+            if (!levelEl || !bubbleEl) return;
+
+            const tx = typeof p1Data.tiltX === 'number' ? Math.max(-1, Math.min(1, p1Data.tiltX)) : 0;
+            const ty = typeof p1Data.tiltY === 'number' ? Math.max(-1, Math.min(1, p1Data.tiltY)) : 0;
+            targetTiltX = tx;
+            targetTiltY = ty;
+
+            bubbleEl.style.transform = `translate(${tx * 50}px, ${ty * 50}px)`;
+            const nivel = p1Data.nivel || (p1Data.estaLlenando ? 'ok' : 'warn');
+            levelEl.className = `lagoon-level lvl-${nivel}`;
+            bubbleEl.className = `lagoon-bubble ${nivel}`;
+        }
+
         function formatearReloj(segs) {
             const s = Math.max(0, Math.ceil(segs));
             const min = Math.floor(s / 60);
@@ -677,15 +1182,19 @@
             return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
         }
 
+        /* ==================== FIREBASE LISTENERS ==================== */
         db.ref('juego/config').on('value', snap => {
             if (!snap.exists()) return;
             configJuego = snap.val();
-            actualizarPills();
+            aplicarTemaEquipo();
+            renderScoreboardVisibility();
 
             const esperandoEl = document.getElementById('esperando-panel');
             const lobbyEl = document.getElementById('lobby-panel');
             const juegoEl = document.getElementById('juego-panel');
             const ganadorEl = document.getElementById('ganador-overlay');
+            const hudTime = document.getElementById('hud-pill-time');
+            const hudScore = document.getElementById('hud-pill-score');
 
             if (configJuego.estado === 'lobby') {
                 rondaActivaId = null;
@@ -695,6 +1204,9 @@
                 lobbyEl.style.display = 'block';
                 juegoEl.style.display = 'none';
                 ganadorEl.style.display = 'none';
+                hudTime.style.display = 'none';
+                hudScore.style.display = 'none';
+                document.getElementById('switch-overlay').style.display = 'none';
                 generarQRDisplay();
                 actualizarLobbyDevicePill();
             } else if (configJuego.estado === 'jugando') {
@@ -702,6 +1214,10 @@
                 lobbyEl.style.display = 'none';
                 juegoEl.style.display = 'block';
                 ganadorEl.style.display = 'none';
+                hudTime.style.display = 'inline-flex';
+                hudScore.style.display = 'inline-flex';
+                initSurfer3D();
+                resizeSurfer3D();
                 const nuevoId = configJuego.iniciadoEn || 'activo';
                 if (rondaActivaId !== nuevoId) {
                     rondaActivaId = nuevoId;
@@ -715,6 +1231,9 @@
                 lobbyEl.style.display = 'none';
                 juegoEl.style.display = 'none';
                 ganadorEl.style.display = 'none';
+                hudTime.style.display = 'none';
+                hudScore.style.display = 'none';
+                document.getElementById('switch-overlay').style.display = 'none';
             }
         });
 
@@ -722,28 +1241,17 @@
             p1Data = snap.val() || {};
             if (configJuego.estado === 'lobby') {
                 actualizarLobbyDevicePill();
+            } else if (configJuego.estado === 'jugando') {
+                actualizarBurbujaTV();
             }
         });
 
         db.ref('juego/marcador').on('value', snap => {
-            const tvBoard = document.getElementById('scoreboard-tv');
-            const itemsNode = document.getElementById('score-items');
-            const data = snap.val();
-            if (!data) {
-                tvBoard.style.display = 'none';
-                return;
-            }
-            const entries = Object.entries(data).sort((a, b) => b[1] - a[1]);
-            if (entries.length === 0) {
-                tvBoard.style.display = 'none';
-                return;
-            }
-            tvBoard.style.display = 'block';
-            itemsNode.innerHTML = entries.map(([nombre, pts]) => `
-                <span class="pill">${nombre}: ${pts} jug. 🏆</span>
-            `).join('');
+            scoreboardCache = snap.val();
+            renderScoreboardVisibility();
         });
 
+        /* ==================== GAME LOOP ==================== */
         function iniciarRonda() {
             rondaFinalizada = false;
             jugadorNumero = 1;
@@ -751,6 +1259,7 @@
             playerRemaining = configJuego.tiempoJugadorSecs || configJuego.tiempoLimiteSecs || 10;
             faseTurno = 'esperando_equilibrio';
             document.getElementById('switch-overlay').style.display = 'none';
+            actualizarBurbujaTV();
             sonarInicio();
 
             sincronizarTurnoFirebase(true, configJuego.duracionTotalSecs || 120);
@@ -786,10 +1295,9 @@
             const iniciadoEn = configJuego.iniciadoEn || Date.now();
             const totalRemaining = Math.max(0, duracionTotal - (Date.now() - iniciadoEn) / 1000);
 
-            // Actualizar reloj total (siempre corre, incluso durante pausa de cambio)
             const totalTimeEl = document.getElementById('tv-total-time');
             totalTimeEl.innerText = formatearReloj(totalRemaining);
-            totalTimeEl.className = 'hud-value' + (totalRemaining <= 10 ? ' urgent' : '');
+            totalTimeEl.className = 'hud-pill-val' + (totalRemaining <= 10 ? ' urgent' : '');
 
             if (totalRemaining <= 0) {
                 finalizarRonda();
@@ -800,21 +1308,20 @@
             const equilibrado = !!p1Data.estaLlenando;
             const switchEl = document.getElementById('switch-overlay');
             const countdownEl = document.getElementById('tv-player-countdown');
-            const barEl = document.getElementById('tv-balance-bar');
+            const ringArc = document.getElementById('ring-arc');
             const statusEl = document.getElementById('tv-turn-status');
 
             if (faseTurno === 'cambio_jugador') {
                 const pausaRestanteMs = cambioFinMs - Date.now();
                 if (pausaRestanteMs <= 0) {
-                    // Termina la pausa de 2 segundos -> espera a que el nuevo jugador tome equilibrio
                     jugadorNumero += 1;
                     playerRemaining = metaJugador;
                     faseTurno = 'esperando_equilibrio';
                     switchEl.style.display = 'none';
                 } else {
                     switchEl.style.display = 'flex';
-                    document.getElementById('switch-overlay-msg').innerText =
-                        `¡Excelente! Pasa el teléfono al Jugador #${jugadorNumero + 1} (${(pausaRestanteMs / 1000).toFixed(1)}s)`;
+                    document.getElementById('switch-overlay-msg').innerText = `Pasa el teléfono al Jugador #${jugadorNumero + 1}`;
+                    document.getElementById('switch-countdown').innerText = Math.ceil(pausaRestanteMs / 1000);
                 }
             } else {
                 switchEl.style.display = 'none';
@@ -823,44 +1330,46 @@
                     faseTurno = 'equilibrando';
                     playerRemaining = Math.max(0, playerRemaining - dtSecs);
                     countdownEl.className = 'countdown-big balanced';
-                    barEl.className = 'balance-bar-fill active';
-                    statusEl.innerText = '¡EQUILIBRADO! DESCONTANDO...';
-                    statusEl.style.color = 'var(--sap-emerald)';
+                    ringArc.className.baseVal = 'ring-arc';
+                    statusEl.innerText = '¡EQUILIBRADO!';
+                    statusEl.style.color = '#0096c7';
 
                     if (playerRemaining <= 0) {
                         turnosCompletados += 1;
                         faseTurno = 'cambio_jugador';
                         cambioFinMs = Date.now() + 2000;
                         sonarCambioJugador();
+                        triggerSurferTrick();
                         confetti({
-                            particleCount: 35,
-                            spread: 60,
-                            origin: { y: 0.65 },
+                            particleCount: 55,
+                            spread: 80,
+                            origin: { y: 0.55 },
                             colors: ['#26ccff', '#FFD100', '#0047FF', '#00bb7f']
                         });
                         sincronizarTurnoFirebase(true, totalRemaining);
                     }
                 } else {
                     if (faseTurno === 'equilibrando') {
-                        // Perdió el equilibrio: queda pausado en el segundo actual
-                        statusEl.innerText = `¡DESEQUILIBRADO! VUELVE AL CENTRO (${playerRemaining.toFixed(1)}s)`;
+                        statusEl.innerText = '¡VUELVE AL CENTRO!';
                         statusEl.style.color = 'var(--sap-amber)';
                         countdownEl.className = 'countdown-big unbalanced';
                     } else {
-                        statusEl.innerText = 'TOMA EL EQUILIBRIO PARA COMENZAR';
+                        statusEl.innerText = 'TOMA EL EQUILIBRIO';
                         statusEl.style.color = 'var(--sap-navy)';
                         countdownEl.className = 'countdown-big';
                     }
-                    barEl.className = 'balance-bar-fill';
+                    ringArc.className.baseVal = 'ring-arc paused';
                 }
             }
 
-            document.getElementById('tv-player-num').innerText = `#${jugadorNumero}`;
             document.getElementById('tv-player-tag').innerText = `JUGADOR #${jugadorNumero}`;
             document.getElementById('tv-completed').innerText = `${turnosCompletados} 🏆`;
             countdownEl.innerText = `${Math.max(0, playerRemaining).toFixed(1)}s`;
-            barEl.style.width = `${Math.max(0, (playerRemaining / metaJugador) * 100)}%`;
 
+            const ratio = Math.max(0, Math.min(1, playerRemaining / metaJugador));
+            ringArc.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+
+            renderSurfer3D(Date.now());
             sincronizarTurnoFirebase(false, totalRemaining);
             animationFrameId = requestAnimationFrame(loopJuego);
         }
@@ -869,8 +1378,9 @@
             if (rondaFinalizada) return;
             rondaFinalizada = true;
             cancelAnimationFrame(animationFrameId);
+            document.getElementById('switch-overlay').style.display = 'none';
 
-            const eq = configJuego.equipo || { nombre: 'Equipo SAP Summer', emblem: 'assets/emblems/estrella-azul.png' };
+            const eq = configJuego.equipo || { nombre: 'Estrellas Azules', emblem: 'assets/emblems/estrella-azul.png' };
             document.getElementById('win-team-emblem').src = eq.emblem;
             document.getElementById('ganador-texto').innerText = eq.nombre;
             document.getElementById('ganador-score').innerText = `${turnosCompletados} ${turnosCompletados === 1 ? 'jugador completado' : 'jugadores completados'}`;

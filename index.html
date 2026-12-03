@@ -678,11 +678,14 @@
             }
 
             const ahora = Date.now();
-            if (isHorizontal !== ultimoEstadoLlenando || (ahora - ultimoEnvioMs > 200)) {
+            if (isHorizontal !== ultimoEstadoLlenando || (ahora - ultimoEnvioMs > 110)) {
                 ultimoEstadoLlenando = isHorizontal;
                 ultimoEnvioMs = ahora;
                 db.ref('juego/jugadores/p1').update({
-                    estaLlenando: isHorizontal
+                    estaLlenando: isHorizontal,
+                    nivel: isHorizontal ? 'ok' : (isWarning ? 'warn' : 'danger'),
+                    tiltX: Number((pxX / 54).toFixed(2)),
+                    tiltY: Number((pxY / 54).toFixed(2))
                 }).catch(() => {});
             }
         }
