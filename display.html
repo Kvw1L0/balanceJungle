@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SAP Summer - Reto de Equilibrio</title>
+    <title>SAP Summer - Surf Equilibrium</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -747,7 +747,7 @@
         <div id="esperando-panel" class="glass-card" style="max-width: 700px;">
             <img class="kv-deco kv-gaviotas" src="assets/gaviotas.png" alt="">
             <img class="kv-deco kv-tortuga" src="assets/tortuga.png" alt="">
-            <h1>RETO DE EQUILIBRIO</h1>
+            <h1>SURF EQUILIBRIUM</h1>
             <p style="font-size: 1.08rem; color: #334155; font-weight: 600; margin: 0;">
                 Esperando que el anfitrión prepare el siguiente equipo en la isla...
             </p>
@@ -904,8 +904,8 @@
                 const h = window.innerHeight || 800;
                 const aspect = w / h;
                 threeCamera = new THREE.PerspectiveCamera(42, aspect, 0.1, 100);
-                threeCamera.position.set(0.25, 2.65, aspect < 1.35 ? 7.6 : 6.7);
-                threeCamera.lookAt(0, 0.85, 0);
+                threeCamera.position.set(0.25, 2.75, aspect < 1.35 ? 7.8 : 6.9);
+                threeCamera.lookAt(0, 1.35, 0);
                 threeRenderer.setSize(w, h, false);
 
                 // Luces cálidas de verano
@@ -947,8 +947,8 @@
 
                 // Grupo Tabla + Surfista (más grande y protagonista)
                 surferBoardGroup = new THREE.Group();
-                surferBoardGroup.scale.set(1.22, 1.22, 1.22);
-                surferBoardGroup.position.set(0, 0.12, 0);
+                surferBoardGroup.scale.set(1.08, 1.08, 1.08);
+                surferBoardGroup.position.set(0, 0.06, 0);
                 threeScene.add(surferBoardGroup);
 
                 const teamHex = (configJuego.equipo && configJuego.equipo.color) || '#0047FF';
@@ -997,77 +997,195 @@
                     wakeMeshes.push(foam);
                 }
 
-                // Surfista en postura lateral real (Surf Stance)
+                // Personaje surfista playero (cabeza triángulo invertido + pelo verde + torso tatuado + short negro + descalzo)
+                const matteBlackMat = new THREE.MeshStandardMaterial({ color: 0x16181d, flatShading: true, roughness: 0.55 });
+                const shortsMat = new THREE.MeshStandardMaterial({ color: 0x1d2028, flatShading: true, roughness: 0.5 });
+                const creamMat = new THREE.MeshStandardMaterial({ color: 0xf4ede2, emissive: 0x2a241c, emissiveIntensity: 0.12, flatShading: true, roughness: 0.55 });
+                const greenHairMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x0b4f22, emissiveIntensity: 0.18, flatShading: true, roughness: 0.38 });
+                const greenTipMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x15803d, emissiveIntensity: 0.16, flatShading: true, roughness: 0.35 });
+
+                // Textura procedural de tatuajes sobre piel cálida
+                const tatCanvas = document.createElement('canvas');
+                tatCanvas.width = 256;
+                tatCanvas.height = 256;
+                const tctx = tatCanvas.getContext('2d');
+                tctx.fillStyle = '#f2c49b';
+                tctx.fillRect(0, 0, 256, 256);
+                tctx.strokeStyle = 'rgba(30, 35, 45, 0.72)';
+                tctx.fillStyle = 'rgba(30, 35, 45, 0.55)';
+                tctx.lineWidth = 5;
+                for (let y = 20; y < 250; y += 34) {
+                    tctx.beginPath();
+                    tctx.moveTo(0, y);
+                    tctx.bezierCurveTo(64, y - 18, 128, y + 18, 192, y - 10);
+                    tctx.bezierCurveTo(224, y - 20, 240, y + 10, 256, y);
+                    tctx.stroke();
+                }
+                for (let x = 28; x < 240; x += 52) {
+                    for (let y = 36; y < 230; y += 64) {
+                        tctx.beginPath();
+                        tctx.arc(x, y, 13, 0, Math.PI * 1.6);
+                        tctx.stroke();
+                        tctx.beginPath();
+                        tctx.arc(x + 14, y + 14, 6, 0, Math.PI * 2);
+                        tctx.fill();
+                    }
+                }
+                const tattooTex = new THREE.CanvasTexture(tatCanvas);
+                const tattooMat = new THREE.MeshStandardMaterial({ map: tattooTex, emissive: 0x3b1d08, emissiveIntensity: 0.10, roughness: 0.58 });
+                const bareSkinMat = new THREE.MeshStandardMaterial({ color: 0xf2c49b, emissive: 0x3b1d08, emissiveIntensity: 0.10, flatShading: true, roughness: 0.58 });
+
                 const surferRoot = new THREE.Group();
-                surferRoot.rotation.y = Math.PI * 0.36;
+                surferRoot.rotation.y = Math.PI * 0.18;
                 surferBoardGroup.add(surferRoot);
 
-                // Piernas en stance abierto y flexionadas
-                const thighGeo = new THREE.CylinderGeometry(0.12, 0.10, 0.48, 6);
-                const shinGeo = new THREE.CylinderGeometry(0.10, 0.09, 0.46, 6);
+                // Piernas descalzas + short negro playero con cordón crema
+                const thighGeo = new THREE.CylinderGeometry(0.085, 0.075, 0.34, 7);
+                const shinGeo = new THREE.CylinderGeometry(0.070, 0.058, 0.48, 7);
+
+                function crearPieDescalzo() {
+                    const foot = new THREE.Group();
+                    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.32), bareSkinMat);
+                    sole.position.set(0, 0.03, 0.06);
+                    foot.add(sole);
+                    const toes = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.05, 0.08), bareSkinMat);
+                    toes.position.set(0, 0.025, 0.22);
+                    foot.add(toes);
+                    return foot;
+                }
 
                 const leftLeg = new THREE.Group();
-                leftLeg.position.set(-0.28, 0.56, 0);
-                const lThigh = new THREE.Mesh(thighGeo, navyMat);
-                lThigh.rotation.z = 0.32;
-                leftLeg.add(lThigh);
-                const lShin = new THREE.Mesh(shinGeo, skinMat);
-                lShin.position.set(-0.12, -0.34, 0);
-                lShin.rotation.z = -0.15;
+                leftLeg.position.set(-0.24, 0.62, 0.06);
+                const lShort = new THREE.Mesh(thighGeo, shortsMat);
+                lShort.rotation.z = 0.28;
+                leftLeg.add(lShort);
+                const lShin = new THREE.Mesh(shinGeo, bareSkinMat);
+                lShin.position.set(-0.10, -0.32, 0);
+                lShin.rotation.z = -0.14;
                 leftLeg.add(lShin);
+                const lFoot = crearPieDescalzo();
+                lFoot.position.set(-0.12, -0.52, 0.02);
+                lFoot.rotation.y = 0.25;
+                leftLeg.add(lFoot);
                 surferRoot.add(leftLeg);
 
                 const rightLeg = new THREE.Group();
-                rightLeg.position.set(0.28, 0.56, 0);
-                const rThigh = new THREE.Mesh(thighGeo, navyMat);
-                rThigh.rotation.z = -0.32;
-                rightLeg.add(rThigh);
-                const rShin = new THREE.Mesh(shinGeo, skinMat);
-                rShin.position.set(0.12, -0.34, 0);
-                rShin.rotation.z = 0.15;
+                rightLeg.position.set(0.24, 0.62, -0.06);
+                const rShort = new THREE.Mesh(thighGeo, shortsMat);
+                rShort.rotation.z = -0.28;
+                rightLeg.add(rShort);
+                const rShin = new THREE.Mesh(shinGeo, bareSkinMat);
+                rShin.position.set(0.10, -0.32, 0);
+                rShin.rotation.z = 0.14;
                 rightLeg.add(rShin);
+                const rFoot = crearPieDescalzo();
+                rFoot.position.set(0.12, -0.52, 0.02);
+                rFoot.rotation.y = -0.25;
+                rightLeg.add(rFoot);
                 surferRoot.add(rightLeg);
 
-                // Torso con camiseta del color del equipo
+                // Cintura del short negro + cordón crema + franja sutil del equipo
+                const waistMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.22, 8), shortsMat);
+                waistMesh.position.y = 0.74;
+                surferRoot.add(waistMesh);
+
+                const teamTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.04, 8), teamSuitMat);
+                teamTrim.position.y = 0.83;
+                surferRoot.add(teamTrim);
+
+                const stringL = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.12, 0.025), creamMat);
+                stringL.position.set(-0.03, 0.76, 0.23);
+                stringL.rotation.z = 0.22;
+                surferRoot.add(stringL);
+
+                const stringR = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.12, 0.025), creamMat);
+                stringR.position.set(0.03, 0.76, 0.23);
+                stringR.rotation.z = -0.22;
+                surferRoot.add(stringR);
+
+                // Torso tatuado sin polera
                 surferTorso = new THREE.Group();
-                surferTorso.position.set(0, 0.72, 0);
+                surferTorso.position.set(0, 0.80, 0);
                 surferRoot.add(surferTorso);
 
-                const chestMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.80, 7), teamSuitMat);
-                chestMesh.position.y = 0.38;
+                const chestMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.18, 0.68, 10), tattooMat);
+                chestMesh.position.y = 0.34;
                 surferTorso.add(chestMesh);
 
-                // Cabeza + visera amarilla + gafas
-                const headMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 0), skinMat);
-                headMesh.position.y = 0.98;
-                surferTorso.add(headMesh);
+                // Cabeza: Triángulo invertido negro + ojos crema inclinados
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 1.12, 0.02);
+                surferTorso.add(headGroup);
 
-                const capCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.16, 7), sunMat3D);
-                capCrown.position.y = 1.15;
-                surferTorso.add(capCrown);
+                const triShape = new THREE.Shape();
+                triShape.moveTo(-0.46, 0.34);
+                triShape.lineTo(0.46, 0.34);
+                triShape.lineTo(0, -0.44);
+                triShape.closePath();
 
-                const capVisor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.22), navyMat);
-                capVisor.position.set(0, 1.09, 0.22);
-                surferTorso.add(capVisor);
+                const triGeo = new THREE.ExtrudeGeometry(triShape, {
+                    depth: 0.22,
+                    bevelEnabled: true,
+                    bevelThickness: 0.03,
+                    bevelSize: 0.025,
+                    bevelSegments: 2
+                });
+                triGeo.translate(0, 0, -0.11);
+                const headTriMesh = new THREE.Mesh(triGeo, matteBlackMat);
+                headGroup.add(headTriMesh);
 
-                const shadesMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 0.12), darkMat);
-                shadesMesh.position.set(0, 0.99, 0.21);
-                surferTorso.add(shadesMesh);
+                // Ojos crema inclinados (\ /)
+                const eyeGeo = new THREE.BoxGeometry(0.065, 0.20, 0.04);
+                const leftEye = new THREE.Mesh(eyeGeo, creamMat);
+                leftEye.position.set(-0.12, 0.02, 0.145);
+                leftEye.rotation.z = 0.26;
+                headGroup.add(leftEye);
 
-                // Brazos extendidos para equilibrarse
-                const armGeo = new THREE.BoxGeometry(0.74, 0.14, 0.14);
-                surferLeftArm = new THREE.Group();
-                surferLeftArm.position.set(-0.32, 0.68, 0);
-                const lArmMesh = new THREE.Mesh(armGeo, skinMat);
-                lArmMesh.position.x = -0.35;
-                surferLeftArm.add(lArmMesh);
+                const rightEye = new THREE.Mesh(eyeGeo, creamMat);
+                rightEye.position.set(0.12, 0.02, 0.145);
+                rightEye.rotation.z = -0.26;
+                headGroup.add(rightEye);
+
+                // Pelo verde en crestas/puntas curvas hacia un lado
+                const hairGroup = new THREE.Group();
+                hairGroup.position.set(0, 0.35, 0);
+                headGroup.add(hairGroup);
+
+                const spikesSpec = [
+                    { x: -0.18, y: 0.14, z: 0.02, rx: 0.10, rz: 0.72, h: 0.44, r: 0.13, mat: greenHairMat },
+                    { x: -0.05, y: 0.22, z: 0.04, rx: 0.05, rz: 0.48, h: 0.56, r: 0.15, mat: greenTipMat },
+                    { x: 0.08,  y: 0.24, z: 0.00, rx: -0.08, rz: 0.22, h: 0.54, r: 0.14, mat: greenHairMat },
+                    { x: 0.20,  y: 0.17, z: -0.02, rx: -0.12, rz: -0.15, h: 0.44, r: 0.12, mat: greenTipMat },
+                    { x: -0.26, y: 0.07, z: -0.04, rx: 0.15, rz: 1.05, h: 0.36, r: 0.10, mat: greenHairMat }
+                ];
+                spikesSpec.forEach(s => {
+                    const spike = new THREE.Mesh(new THREE.ConeGeometry(s.r, s.h, 6), s.mat);
+                    spike.position.set(s.x, s.y, s.z);
+                    spike.rotation.set(s.rx, 0, s.rz);
+                    hairGroup.add(spike);
+                });
+
+                // Brazos tatuados sin mangas + manos descalzas
+                function crearBrazo(lado) {
+                    const armPivot = new THREE.Group();
+                    armPivot.position.set(lado * 0.23, 0.60, 0);
+
+                    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.048, 0.68, 8), tattooMat);
+                    arm.rotation.z = lado * Math.PI / 2;
+                    arm.position.x = lado * 0.36;
+                    armPivot.add(arm);
+
+                    const hand = new THREE.Mesh(new THREE.IcosahedronGeometry(0.095, 0), bareSkinMat);
+                    hand.position.x = lado * 0.72;
+                    armPivot.add(hand);
+
+                    return armPivot;
+                }
+
+                surferLeftArm = crearBrazo(-1);
                 surferTorso.add(surferLeftArm);
 
-                surferRightArm = new THREE.Group();
-                surferRightArm.position.set(0.32, 0.68, 0);
-                const rArmMesh = new THREE.Mesh(armGeo, skinMat);
-                rArmMesh.position.x = 0.35;
-                surferRightArm.add(rArmMesh);
+                surferRightArm = crearBrazo(1);
                 surferTorso.add(surferRightArm);
 
                 window.addEventListener('resize', resizeSurfer3D);
